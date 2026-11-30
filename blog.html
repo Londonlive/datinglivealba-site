@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog · DATING LIVE: ALBA</title>
+<meta name="description" content="Dating tips from a psychologist and coach, tour news and real stories from the DATING LIVE community.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4121f'/%3E%3Cpath d='M16 25s-9-5.6-9-11.5A4.5 4.5 0 0 1 16 11a4.5 4.5 0 0 1 9 2.5C25 19.4 16 25 16 25z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>try{var t=JSON.parse(localStorage.getItem('dl-theme'));if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.hero{background:var(--head);color:var(--head-ink);padding:36px max(5vw,16px) 44px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.filters button{border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px;background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.filters button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.post{background:var(--card);color:var(--card-ink);border:2px solid var(--card-line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.post .band2{height:120px;display:flex;align-items:center;padding:0 20px;font-family:Anton,Impact,sans-serif;font-size:44px}
+.post .meta{font-size:14px;color:var(--card-muted)}
+.post .meta b{color:var(--card-hi)}
+.article p{font-size:18px;margin:0 0 16px}
+.comment{border-top:1px solid var(--line);padding:14px 0;display:flex;gap:14px}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;background:#c4121f;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html">DATING LIVE<span>: ALBA</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html#events">Events</a>
+    <a class="games" href="index.html#games">Matchmaking games</a>
+    <a href="index.html#coaching">Coaching</a>
+    <a href="index.html#courses">Courses</a>
+    <a href="blog.html" aria-current="page">Blog</a>
+    <a href="about.html">About</a>
+    <a href="profile.html">My profile</a>
+    <a class="tickets" href="index.html#book">Get tickets</a>
+    <button class="cart-btn" data-cart-open aria-label="Cart">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      Cart <span class="count" data-cart-count>0</span>
+    </button>
+    <div class="themes" role="group" aria-label="Colour theme">
+      <button data-theme-btn="classic" aria-label="Classic theme" title="Classic"><span style="background:linear-gradient(135deg,#c4121f 50%,#ffd23f 50%)"></span></button>
+      <button data-theme-btn="black-red" aria-label="Black and red theme" title="Black &amp; red"><span style="background:linear-gradient(135deg,#000 50%,#e8202c 50%)"></span></button>
+      <button data-theme-btn="red-black" aria-label="Red and black theme" title="Red &amp; black"><span style="background:linear-gradient(135deg,#ef2533 50%,#0a0a0a 50%)"></span></button>
+    </div>
+  </nav>
+</header>
+<main>
+<div id="list">
+  <section class="hero">
+    <div class="wrap split">
+      <h1 style="font-size:clamp(48px,7vw,88px)">The DATING LIVE blog</h1>
+      <div>
+        <p style="margin-bottom:16px;font-size:18px">Tips from a psychologist and coach, news from the tour, and real stories written by our community.</p>
+        <a class="pill pill-hi" href="profile.html">Write your story</a>
+      </div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:28px">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter posts" id="filters"></div>
+      <div class="grid" style="--min:300px;gap:18px" id="posts"></div>
+      <div id="empty" hidden style="border:2px dashed var(--accent);border-radius:16px;padding:32px;text-align:center">
+        <h2 style="font-size:32px;color:var(--accent)">No community stories yet</h2>
+        <p style="margin:8px 0 16px">Met someone at a DATING LIVE night, or learned something about yourself? Be the first to share it.</p>
+        <a class="pill pill-btn" href="profile.html">Write a story</a>
+      </div>
+      <p class="muted small" style="margin-top:16px">Community stories appear after review.</p>
+    </div>
+  </section>
+</div>
+
+<section id="single" class="band" hidden style="padding-top:28px">
+  <div style="max-width:760px;margin:0 auto">
+    <a class="pill pill-line" href="blog.html" style="color:var(--ink)">← All posts</a>
+    <p class="muted small" style="margin:22px 0 6px" id="p-meta"></p>
+    <h1 style="font-size:clamp(40px,6vw,64px)" id="p-title"></h1>
+    <p style="font-size:20px;margin:14px 0 20px" class="muted" id="p-dek"></p>
+    <div class="article" id="p-body"></div>
+    <div style="background:var(--soft);color:var(--soft-ink);border-radius:14px;padding:18px 20px;margin:24px 0 36px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <strong>Try it live: Edinburgh, Monday 21 December. Free RSVP.</strong>
+      <a class="pill pill-hi" href="index.html#events">See events</a>
+    </div>
+    <h2 style="font-size:36px;margin-bottom:14px">Comments (<span id="c-count">0</span>)</h2>
+    <form id="c-form" class="panel" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <div class="field"><label for="cm-name">Your name</label><input id="cm-name" name="name" required></div>
+      <div class="field"><label for="cm-email">Email (not shown)</label><input id="cm-email" name="email" type="email" required></div>
+      <div class="field"><label for="cm-text">Comment</label><textarea id="cm-text" name="comment" rows="3" required></textarea></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+        <span class="small" style="color:#5b3a40">Be kind. Comments are checked before they appear for everyone.</span>
+        <button type="submit" class="pill" style="background:#ffd23f;color:#1c0a0e">Post comment</button>
+      </div>
+    </form>
+    <p class="muted" id="c-none">No comments yet. Start the conversation.</p>
+    <div id="c-list"></div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap grid" style="--min:220px;gap:20px 40px">
+    <div><div class="brand">DATING LIVE<span>: ALBA</span></div><div>Doing Awesome Things In-person, Networking Gatherings</div></div>
+    <div><div style="color:#fff;font-weight:700">Contact</div><a class="hi" href="mailto:hello@thedatinglive.com">hello@thedatinglive.com</a><div>Instagram and Facebook: @datinglive</div></div>
+    <div><div style="color:#fff;font-weight:700">Explore</div><div><a href="index.html#events">Events</a> · <a href="index.html#coaching">Coaching</a> · <a href="index.html#courses">Courses</a> · <a href="blog.html">Blog</a> · <a href="about.html">About</a> · <a href="profile.html">Profile</a></div><div class="small" style="margin-top:8px">18+ only. Code of conduct applies at every event. © 2026 DATING LIVE: ALBA</div></div>
+  </div>
+</footer>
+<script src="site.js"></script>
+<script>
+(function () {
+  var POSTS = [
+    { id: 'why-we-stopped-swiping', cat: 'Events', mark: 'IRL', mins: '4 min read', author: 'Love', title: 'Why we stopped swiping', dek: 'The case for meeting people in a room, with games, a host and no algorithm.',
+      body: ['Dating apps made meeting people faster, but not easier. Many people now spend more time choosing than actually meeting.', 'In a room you get what a profile cannot show: someone’s laugh, how they listen, whether you feel at ease. Those first seconds tell you more than a dozen messages.', 'DATING LIVE nights are built so that you never have to break the ice alone. The games do it for you, and the host makes sure nobody stands in a corner.', 'If you have been on the apps for a while, try one night out. It costs you an evening and could change how you date.'] },
+    { id: 'five-better-first-questions', cat: 'Tips', mark: '?!', mins: '3 min read', author: 'Love', title: 'Five better first questions', dek: 'Better openers than “So, what do you do?”, and why they work.',
+      body: ['“What do you do?” sorts people by job. Good first questions invite a story instead.', 'Try: What has been the best part of your week? What are you looking forward to this month? What is something you could talk about for an hour?', 'Then: What did you want to be when you were ten? Where would you go if you had a free weekend tomorrow?', 'Listen for the moment their voice changes. That is the topic to follow.'] },
+    { id: 'nervous-before-a-singles-night', cat: 'Coaching', mark: '3', mins: '5 min read', author: 'Love', title: 'Nervous before a singles night?', dek: 'A psychologist’s three-step warm-up for walking into a room where you know nobody.',
+      body: ['Nerves before meeting new people are normal. Your body is getting ready for something that matters to you.', 'Step one: breathe out longer than you breathe in, for one minute, before you walk in.', 'Step two: give yourself a small task, such as asking three people one question each. A task gives attention somewhere to go.', 'Step three: notice one thing you liked about each person you met. It turns the evening from a test into curiosity.'] },
+    { id: 'why-the-tour-starts-in-edinburgh', cat: 'Events', mark: 'ALBA', mins: '2 min read', author: 'Love', title: 'Why the tour starts in Edinburgh', dek: 'What DATING LIVE: ALBA is, where it goes next, and how to get a place.',
+      body: ['ALBA is the Scottish Gaelic name for Scotland, and the first DATING LIVE tour starts there.', 'The launch night is in Edinburgh on Monday 21 December, followed by Glasgow and London.', 'Entry to the tour nights is free; you only need to RSVP so we can keep the room balanced.', 'Next year the tour heads to the Balkans and Iberia.'] }
+  ];
+  var BANDS = { Tips: 'background:#ffd23f;color:#1c0a0e', Coaching: 'background:#c4121f;color:#fff', Events: 'background:#1c0a0e;color:#ffd23f', Stories: 'background:#ffd6d9;color:#1c0a0e' };
+  var el = DL.el, cat = 'All';
+
+  function renderList() {
+    var f = document.getElementById('filters'); f.innerHTML = '';
+    ['All', 'Tips', 'Coaching', 'Events', 'Stories'].forEach(function (c) {
+      f.appendChild(el('button', { 'aria-pressed': c === cat ? 'true' : 'false', text: c, onclick: function () { cat = c; renderList(); } }));
+    });
+    var g = document.getElementById('posts'); g.innerHTML = '';
+    var shown = POSTS.filter(function (p) { return cat === 'All' || p.cat === cat; });
+    shown.forEach(function (p) {
+      g.appendChild(el('article', { class: 'post' }, [
+        el('div', { class: 'band2', style: BANDS[p.cat], text: p.mark }),
+        el('div', { style: 'padding:20px;display:flex;flex-direction:column;gap:8px;flex:1' }, [
+          el('div', { class: 'meta' }, [el('b', { text: p.cat }), document.createTextNode(' · ' + p.mins + ' · by ' + p.author)]),
+          el('h2', { text: p.title, style: 'font-size:28px' }),
+          el('p', { text: p.dek, style: 'flex:1' }),
+          el('a', { class: 'pill pill-btn', href: '#' + p.id, text: 'Read and comment', style: 'align-self:flex-start' })
+        ])
+      ]));
+    });
+    document.getElementById('empty').hidden = shown.length > 0;
+  }
+
+  function renderPost(p) {
+    document.title = p.title + ' · DATING LIVE blog';
+    document.getElementById('p-meta').textContent = p.cat + ' · ' + p.mins + ' · by ' + p.author;
+    document.getElementById('p-title').textContent = p.title;
+    document.getElementById('p-dek').textContent = p.dek;
+    var b = document.getElementById('p-body'); b.innerHTML = '';
+    p.body.forEach(function (t) { b.appendChild(el('p', { text: t })); });
+    renderComments(p);
+    document.getElementById('c-form').onsubmit = function (e) {
+      e.preventDefault();
+      var name = document.getElementById('cm-name').value.trim() || 'Guest';
+      var email = document.getElementById('cm-email').value.trim();
+      var text = document.getElementById('cm-text').value.trim();
+      if (!text) return;
+      var all = DL.store.get('dl-comments', {});
+      all[p.id] = [{ name: name, text: text }].concat(all[p.id] || []);
+      DL.store.set('dl-comments', all);
+      DL.send('Blog comment', { post: p.title, name: name, email: email, comment: text });
+      document.getElementById('cm-text').value = '';
+      renderComments(p);
+      DL.toast('Thanks! Your comment has been sent');
+    };
+  }
+  function renderComments(p) {
+    var list = DL.store.get('dl-comments', {})[p.id] || [];
+    document.getElementById('c-count').textContent = list.length;
+    document.getElementById('c-none').hidden = list.length > 0;
+    var box = document.getElementById('c-list'); box.innerHTML = '';
+    list.forEach(function (c) {
+      box.appendChild(el('div', { class: 'comment' }, [
+        el('div', { class: 'avatar', text: c.name.slice(0, 1).toUpperCase() }),
+        el('div', {}, [el('strong', { text: c.name }), el('span', { class: 'small muted', text: ' · awaiting review' }), el('p', { text: c.text, style: 'margin-top:4px' })])
+      ]));
+    });
+  }
+
+  function route() {
+    var id = location.hash.slice(1);
+    var p = POSTS.filter(function (x) { return x.id === id; })[0];
+    document.getElementById('list').hidden = !!p;
+    document.getElementById('single').hidden = !p;
+    if (p) { renderPost(p); window.scrollTo(0, 0); } else { document.title = 'Blog · DATING LIVE: ALBA'; renderList(); }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

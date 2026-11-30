@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My profile · DATING LIVE: ALBA</title>
+<meta name="description" content="Join the DATING LIVE community: get first dibs on events, comment on the blog and share your story.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4121f'/%3E%3Cpath d='M16 25s-9-5.6-9-11.5A4.5 4.5 0 0 1 16 11a4.5 4.5 0 0 1 9 2.5C25 19.4 16 25 16 25z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>try{var t=JSON.parse(localStorage.getItem('dl-theme'));if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:#ffd23f;color:#1c0a0e;border-color:#ffd23f}
+.big-avatar{width:84px;height:84px;border-radius:50%;background:#c4121f;display:flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:40px;color:#ffd23f;flex:none}
+.story{background:var(--card);color:var(--card-ink);border:2px solid var(--card-line);border-radius:14px;padding:16px 18px}
+.chip{display:inline-block;margin-top:8px;background:#ffd23f;color:#1c0a0e;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html">DATING LIVE<span>: ALBA</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html#events">Events</a>
+    <a class="games" href="index.html#games">Matchmaking games</a>
+    <a href="index.html#coaching">Coaching</a>
+    <a href="index.html#courses">Courses</a>
+    <a href="blog.html">Blog</a>
+    <a href="about.html">About</a>
+    <a href="profile.html" aria-current="page">My profile</a>
+    <a class="tickets" href="index.html#book">Get tickets</a>
+    <button class="cart-btn" data-cart-open aria-label="Cart">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      Cart <span class="count" data-cart-count>0</span>
+    </button>
+    <div class="themes" role="group" aria-label="Colour theme">
+      <button data-theme-btn="classic" aria-label="Classic theme" title="Classic"><span style="background:linear-gradient(135deg,#c4121f 50%,#ffd23f 50%)"></span></button>
+      <button data-theme-btn="black-red" aria-label="Black and red theme" title="Black &amp; red"><span style="background:linear-gradient(135deg,#000 50%,#e8202c 50%)"></span></button>
+      <button data-theme-btn="red-black" aria-label="Red and black theme" title="Red &amp; black"><span style="background:linear-gradient(135deg,#ef2533 50%,#0a0a0a 50%)"></span></button>
+    </div>
+  </nav>
+</header>
+<main>
+<section id="out" class="band" style="padding-top:48px">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <h1 style="font-size:clamp(48px,7vw,84px)">Join the DATING LIVE community</h1>
+      <p style="font-size:18px;margin:16px 0">A free profile lets you:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:17px">
+        <div><strong style="color:var(--accent)">Get first dibs</strong> on event places and new cities</div>
+        <div><strong style="color:var(--accent)">Comment</strong> on blog posts and join the conversation</div>
+        <div><strong style="color:var(--accent)">Write stories</strong> and blog posts, under your name or anonymously</div>
+      </div>
+    </div>
+    <form id="join" class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:32px">Create your profile</h2>
+      <div class="field"><label for="pf-name">First name</label><input id="pf-name" name="name" required autocomplete="given-name"></div>
+      <div class="field"><label for="pf-email">Email</label><input id="pf-email" name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="pf-city">Nearest city</label><select id="pf-city" name="city"><option>Edinburgh</option><option>Glasgow</option><option>London</option><option>Sofia</option><option>Other</option></select></div>
+      <label class="check" for="pf-news"><input id="pf-news" name="newsletter" type="checkbox" checked> Email me about new events, coaching and the blog. Unsubscribe any time.</label>
+      <label class="check" for="pf-terms"><input id="pf-terms" type="checkbox" required> I am 18 or over and agree to the code of conduct and privacy policy.</label>
+      <button type="submit" class="pill" style="background:#c4121f;color:#fff;font-size:16px;min-height:48px">Create profile</button>
+    </form>
+  </div>
+</section>
+
+<div id="in" hidden>
+  <section class="band" style="background:var(--dark);color:var(--dark-ink);padding-top:32px;padding-bottom:32px">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
+      <div style="display:flex;gap:18px;align-items:center">
+        <div class="big-avatar" id="me-initial"></div>
+        <div><h1 style="font-size:44px" id="me-name"></h1><div style="color:var(--dark-soft)" id="me-meta"></div></div>
+      </div>
+      <div class="tabs" role="group" aria-label="Profile sections">
+        <button data-tab="write" aria-pressed="true">Write</button><button data-tab="comments" aria-pressed="false">My comments</button><button data-tab="settings" aria-pressed="false">Settings</button>
+      </div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:32px">
+    <div class="wrap">
+      <div data-pane="write" class="split" style="align-items:start">
+        <form id="story" class="panel" style="display:flex;flex-direction:column;gap:12px">
+          <h2 style="font-size:34px">Write a story or blog post</h2>
+          <div class="field"><label for="st-type">Type</label><select id="st-type"><option>My story</option><option>Dating tip</option><option>Event review</option></select></div>
+          <div class="field"><label for="st-title">Title</label><input id="st-title" required></div>
+          <div class="field"><label for="st-body">Your story</label><textarea id="st-body" rows="8" required></textarea></div>
+          <label class="check" for="st-anon"><input id="st-anon" type="checkbox"> Publish anonymously</label>
+          <button type="submit" class="pill" style="background:#c4121f;color:#fff;font-size:16px;min-height:48px">Send for review</button>
+        </form>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2 style="font-size:34px">My stories (<span id="st-count">0</span>)</h2>
+          <p class="muted" id="st-none">Nothing yet. Your first story will appear here while it is reviewed.</p>
+          <div id="st-list" style="display:flex;flex-direction:column;gap:12px"></div>
+          <div style="background:var(--soft);color:var(--soft-ink);border-radius:14px;padding:16px 18px;font-size:15px">Every story is read by our team before it goes on the blog. Please don't name other guests without their permission.</div>
+        </div>
+      </div>
+      <div data-pane="comments" hidden>
+        <h2 style="font-size:34px;margin-bottom:12px">My comments</h2>
+        <div id="my-comments" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px"></div>
+        <a class="pill pill-btn" href="blog.html">Go to the blog</a>
+      </div>
+      <div data-pane="settings" hidden style="max-width:560px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="font-size:34px">Settings</h2>
+        <label class="check" for="set-news"><input id="set-news" type="checkbox"> Email me about events, coaching and the blog</label>
+        <div class="muted" id="set-email"></div>
+        <button class="pill pill-line" id="signout" style="align-self:flex-start;color:var(--ink)">Sign out</button>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap grid" style="--min:220px;gap:20px 40px">
+    <div><div class="brand">DATING LIVE<span>: ALBA</span></div><div>Doing Awesome Things In-person, Networking Gatherings</div></div>
+    <div><div style="color:#fff;font-weight:700">Contact</div><a class="hi" href="mailto:hello@thedatinglive.com">hello@thedatinglive.com</a><div>Instagram and Facebook: @datinglive</div></div>
+    <div><div style="color:#fff;font-weight:700">Explore</div><div><a href="index.html#events">Events</a> · <a href="index.html#coaching">Coaching</a> · <a href="index.html#courses">Courses</a> · <a href="blog.html">Blog</a> · <a href="about.html">About</a> · <a href="profile.html">Profile</a></div><div class="small" style="margin-top:8px">18+ only. Code of conduct applies at every event. © 2026 DATING LIVE: ALBA</div></div>
+  </div>
+</footer>
+<script src="site.js"></script>
+<script>
+(function () {
+  var el = DL.el, S = DL.store;
+  function me() { return S.get('dl-profile', null); }
+  function show() {
+    var p = me();
+    document.getElementById('out').hidden = !!p;
+    document.getElementById('in').hidden = !p;
+    if (!p) return;
+    document.getElementById('me-initial').textContent = p.name.slice(0, 1).toUpperCase();
+    document.getElementById('me-name').textContent = p.name;
+    document.getElementById('me-meta').textContent = p.city + ' · ' + p.email;
+    document.getElementById('set-email').textContent = 'Email: ' + p.email;
+    document.getElementById('set-news').checked = !!p.newsletter;
+    var stories = S.get('dl-stories', []);
+    document.getElementById('st-count').textContent = stories.length;
+    document.getElementById('st-none').hidden = stories.length > 0;
+    var l = document.getElementById('st-list'); l.innerHTML = '';
+    stories.forEach(function (s) {
+      l.appendChild(el('div', { class: 'story' }, [
+        el('div', { class: 'small', text: s.type + ' · ' + s.by }),
+        el('div', { text: s.title, style: 'font-weight:700;font-size:18px' }),
+        el('span', { class: 'chip', text: 'In review' })
+      ]));
+    });
+    var all = S.get('dl-comments', {}), mc = document.getElementById('my-comments'); mc.innerHTML = '';
+    var n = 0;
+    Object.keys(all).forEach(function (k) { all[k].forEach(function (c) { n++; mc.appendChild(el('div', { class: 'story' }, [el('div', { class: 'small', text: 'On: ' + k.replace(/-/g, ' ') }), el('p', { text: c.text })])); }); });
+    if (!n) mc.appendChild(el('p', { class: 'muted', text: 'Comments you leave on blog posts will be listed here.' }));
+  }
+  document.getElementById('join').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = { name: document.getElementById('pf-name').value.trim(), email: document.getElementById('pf-email').value.trim(), city: document.getElementById('pf-city').value, newsletter: document.getElementById('pf-news').checked };
+    S.set('dl-profile', p);
+    DL.send('New profile', p);
+    show(); window.scrollTo(0, 0);
+  });
+  document.getElementById('story').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = me(), anon = document.getElementById('st-anon').checked;
+    var s = { type: document.getElementById('st-type').value, title: document.getElementById('st-title').value.trim(), by: anon ? 'Anonymous' : p.name };
+    var body = document.getElementById('st-body').value.trim();
+    S.set('dl-stories', [s].concat(S.get('dl-stories', [])));
+    DL.send('Story for review', { type: s.type, title: s.title, story: body, author: p.name, email: p.email, anonymous: anon ? 'yes' : 'no' });
+    document.getElementById('st-title').value = ''; document.getElementById('st-body').value = '';
+    DL.toast('Thank you! Your story is in review');
+    show();
+  });
+  document.getElementById('set-news').addEventListener('change', function (e) {
+    var p = me(); p.newsletter = e.target.checked; S.set('dl-profile', p);
+    DL.send('Newsletter preference', { email: p.email, newsletter: p.newsletter ? 'yes' : 'no' });
+  });
+  document.getElementById('signout').addEventListener('click', function () { S.set('dl-profile', null); show(); });
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-tab');
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
+    });
+  });
+  show();
+})();
+</script>
+</body>
+</html>

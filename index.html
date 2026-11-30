@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DATING LIVE: ALBA · Live dating games nights &amp; coaching</title>
+<meta name="description" content="Live dating nights built around matchmaking games, plus dating and relationship coaching. ALBA tour: Edinburgh 21 December, then Glasgow and London.">
+<meta property="og:title" content="DATING LIVE: ALBA">
+<meta property="og:description" content="Meet people. Not profiles. Live matchmaking games nights in Edinburgh, Glasgow and London.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4121f'/%3E%3Cpath d='M16 25s-9-5.6-9-11.5A4.5 4.5 0 0 1 16 11a4.5 4.5 0 0 1 9 2.5C25 19.4 16 25 16 25z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>try{var t=JSON.parse(localStorage.getItem('dl-theme'));if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.hero{background:var(--head);color:var(--head-ink);padding:8px max(5vw,16px) 0}
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:end}
+.badge{display:inline-block;background:var(--hi);color:var(--hi-ink);font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;margin:0 0 14px}
+.hero h1{font-size:clamp(52px,8vw,104px)}
+.sign{position:relative;min-height:340px}
+.sign svg{position:absolute;inset:0;width:100%;height:100%}
+.stubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;transform:translateY(34px)}
+.stub{background:var(--stub);color:var(--stub-ink);border-radius:10px;padding:14px 16px;display:flex;gap:14px;align-items:center;border:2px solid var(--stub-edge);border-left:2px dashed var(--stub-hi)}
+.stub b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;line-height:1;color:var(--stub-hi);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px;background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.filters button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.ev .date{font-family:Anton,Impact,sans-serif;font-size:30px;color:var(--accent);white-space:nowrap}
+.ev .act{display:flex;gap:14px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.dark{background:var(--dark);color:var(--dark-ink)}
+.game{background:var(--dark-card);border-radius:14px;padding:22px}
+.game h3{font-size:26px;color:var(--dark-hi)}
+.card{border-radius:16px;padding:24px;display:flex;flex-direction:column;background:var(--card);color:var(--card-ink);border:2px solid var(--card-line)}
+.card.feat{background:var(--feat);color:var(--feat-ink);border-color:var(--feat)}
+.card .tag{font-size:14px;font-weight:700;color:var(--card-hi)}
+.card.feat .tag{color:var(--feat-hi)}
+.card .price{font-family:Anton,Impact,sans-serif;font-size:36px;color:var(--card-hi)}
+.card.feat .price{color:var(--feat-ink)}
+.card .price small{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500}
+.card .buy{background:var(--btn);color:var(--btn-ink)}
+.card.feat .buy{background:var(--feat-btn);color:var(--feat-btn-ink)}
+.course{background:var(--card);color:var(--card-ink);border:2px solid var(--card-line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.course .p{font-weight:700;color:var(--card-hi);white-space:nowrap}
+.course .m{color:var(--card-muted);font-size:15px}
+.tour{border-radius:16px;padding:24px}
+.tour h3{font-size:40px;margin:4px 0}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:700;cursor:pointer;font-size:17px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="index.html">DATING LIVE<span>: ALBA</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html#events">Events</a>
+    <a class="games" href="index.html#games">Matchmaking games</a>
+    <a href="index.html#coaching">Coaching</a>
+    <a href="index.html#courses">Courses</a>
+    <a href="blog.html">Blog</a>
+    <a href="about.html">About</a>
+    <a href="profile.html">My profile</a>
+    <a class="tickets" href="index.html#book">Get tickets</a>
+    <button class="cart-btn" data-cart-open aria-label="Cart">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      Cart <span class="count" data-cart-count>0</span>
+    </button>
+    <div class="themes" role="group" aria-label="Colour theme">
+      <button data-theme-btn="classic" aria-label="Classic theme" title="Classic"><span style="background:linear-gradient(135deg,#c4121f 50%,#ffd23f 50%)"></span></button>
+      <button data-theme-btn="black-red" aria-label="Black and red theme" title="Black &amp; red"><span style="background:linear-gradient(135deg,#000 50%,#e8202c 50%)"></span></button>
+      <button data-theme-btn="red-black" aria-label="Red and black theme" title="Red &amp; black"><span style="background:linear-gradient(135deg,#ef2533 50%,#0a0a0a 50%)"></span></button>
+    </div>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div style="padding-bottom:36px">
+      <p class="badge">DATING LIVE: ALBA tour · Edinburgh, Glasgow, London · Dec 2026 – Jan 2027</p>
+      <p style="margin:0 0 14px;font-size:15px;color:var(--head-soft)">Doing Awesome Things In-person, Networking Gatherings</p>
+      <h1>Meet people.<br>Not profiles.</h1>
+      <p style="margin:18px 0 26px;font-size:18px;max-width:30em">Live dating nights built around games, good questions and a host who keeps the room moving. Then, if you want it, coaching to help you date with more confidence.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="pill pill-hi" href="#events">See upcoming nights</a>
+        <a class="pill pill-line" href="#coaching">Book a coaching session</a>
+      </div>
+    </div>
+    <div class="sign" aria-hidden="true">
+      <svg viewBox="0 0 560 360" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0d12"/><stop offset="1" stop-color="#14060a"/></linearGradient>
+          <radialGradient id="gb"><stop offset="0" stop-color="#fff6c2"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="70" y="300" width="14" height="60" style="fill:var(--post)"/>
+        <rect x="476" y="300" width="14" height="60" style="fill:var(--post)"/>
+        <rect x="30" y="40" width="500" height="270" rx="22" fill="url(#sg)" stroke-width="3" style="stroke:var(--sign-edge)"/>
+        <rect x="48" y="58" width="464" height="234" rx="14" fill="none" stroke="#ffd23f" stroke-width="2" opacity=".5"/>
+        <g fill="url(#gb)">
+          <circle class="bulb" cx="60" cy="70" r="9"/><circle cx="110" cy="70" r="9"/><circle class="bulb" cx="160" cy="70" r="9"/><circle cx="210" cy="70" r="9"/><circle class="bulb" cx="260" cy="70" r="9"/><circle cx="310" cy="70" r="9"/><circle class="bulb" cx="360" cy="70" r="9"/><circle cx="410" cy="70" r="9"/><circle class="bulb" cx="460" cy="70" r="9"/><circle cx="500" cy="70" r="9"/>
+          <circle cx="60" cy="280" r="9"/><circle class="bulb" cx="110" cy="280" r="9"/><circle cx="160" cy="280" r="9"/><circle class="bulb" cx="210" cy="280" r="9"/><circle cx="260" cy="280" r="9"/><circle class="bulb" cx="310" cy="280" r="9"/><circle cx="360" cy="280" r="9"/><circle class="bulb" cx="410" cy="280" r="9"/><circle cx="460" cy="280" r="9"/><circle class="bulb" cx="500" cy="280" r="9"/>
+          <circle class="bulb" cx="60" cy="140" r="9"/><circle cx="60" cy="210" r="9"/><circle cx="500" cy="140" r="9"/><circle class="bulb" cx="500" cy="210" r="9"/>
+        </g>
+        <rect x="200" y="12" width="160" height="40" rx="8" fill="#ffd23f"/>
+        <text x="280" y="42" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="28" fill="#1c0a0e" letter-spacing="4">ALBA</text>
+        <text x="280" y="168" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="78" fill="#fff">DATING</text>
+        <text x="280" y="246" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="70" fill="#ffd23f">LIVE</text>
+        <path d="M150 230 q-14 -16 0 -28 q14 -10 22 6 q8 -16 22 -6 q14 12 0 28 l-22 20z" fill="#ff5a6a"/>
+        <path d="M366 230 q-14 -16 0 -28 q14 -10 22 6 q8 -16 22 -6 q14 12 0 28 l-22 20z" fill="#ff5a6a"/>
+      </svg>
+    </div>
+  </div>
+  <div class="wrap stubs">
+    <div class="stub"><b>21 Dec</b><div><div style="font-weight:700">Edinburgh</div><div class="small">ALBA tour opens</div></div></div>
+    <div class="stub"><b>Dec</b><div><div style="font-weight:700">Glasgow</div><div class="small">Games night mixer</div></div></div>
+    <div class="stub"><b>Jan</b><div><div style="font-weight:700">London</div><div class="small">ALBA tour finale</div></div></div>
+    <div class="stub"><b>2027</b><div><div style="font-weight:700">Sofia</div><div class="small">BALKANS tour</div></div></div>
+  </div>
+</section>
+
+<section id="events" class="band" style="padding-top:84px">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px">
+      <div>
+        <h2 class="h2">Upcoming nights</h2>
+        <p class="muted" style="margin-top:6px;max-width:36em">Pick a city. Every night is hosted, 18+, and small enough that you'll talk to everyone.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by city">
+        <button data-city="All" aria-pressed="true">All</button><button data-city="Edinburgh" aria-pressed="false">Edinburgh</button><button data-city="Glasgow" aria-pressed="false">Glasgow</button><button data-city="London" aria-pressed="false">London</button><button data-city="Sofia" aria-pressed="false">Sofia</button>
+      </div>
+    </div>
+    <div style="border-top:3px solid var(--ink)">
+      <div class="ev" data-row="Edinburgh"><div><span class="date">Mon 21 Dec</span> <span class="muted small">7:30 pm</span></div><div><div style="font-weight:700;font-size:18px">DATING LIVE: ALBA launch night</div><div class="muted small">Old Town pub, Edinburgh</div></div><div class="muted small">Ages 25–40</div><div class="act"><b>Free</b><a class="pill pill-btn" href="#book">Reserve</a></div></div>
+      <div class="ev" data-row="Glasgow"><div><span class="date">Sun 27 Dec</span> <span class="muted small">7:00 pm</span></div><div><div style="font-weight:700;font-size:18px">Games night mixer</div><div class="muted small">Merchant City bar, Glasgow</div></div><div class="muted small">Ages 25–40</div><div class="act"><b>Free</b><a class="pill pill-btn" href="#book">Reserve</a></div></div>
+      <div class="ev" data-row="Edinburgh"><div><span class="date">Tue 29 Dec</span> <span class="muted small">7:00 pm</span></div><div><div style="font-weight:700;font-size:18px">Quiz-Date: Hogmanay warm-up</div><div class="muted small">Leith bar, Edinburgh</div></div><div class="muted small">Ages 30–45</div><div class="act"><b>Free</b><a class="pill pill-btn" href="#book">Reserve</a></div></div>
+      <div class="ev" data-row="London"><div><span class="date">Sat 2 Jan</span> <span class="muted small">7:00 pm</span></div><div><div style="font-weight:700;font-size:18px">New Year, New People</div><div class="muted small">Shoreditch pub, London</div></div><div class="muted small">Ages 28–42</div><div class="act"><b>Free</b><a class="pill pill-btn" href="#book">Reserve</a></div></div>
+      <div class="ev" data-row="London"><div><span class="date">Sun 3 Jan</span> <span class="muted small">4:00 pm</span></div><div><div style="font-weight:700;font-size:18px">Group coaching workshop + mixer</div><div class="muted small">Shoreditch pub, London</div></div><div class="muted small">All 18+</div><div class="act"><b>£50</b><button class="pill pill-hi" data-add="ev-london-workshop" data-name="London workshop + mixer, 3 Jan" data-kind="Event ticket" data-amount="50">Add to cart</button></div></div>
+      <div class="ev" data-row="Sofia"><div><span class="date">Spring 2027</span> <span class="muted small">tbc</span></div><div><div style="font-weight:700;font-size:18px">DATING LIVE: BALKANS opener</div><div class="muted small">Sofia city centre</div></div><div class="muted small">Ages 25–40</div><div class="act"><b>tbc</b><a class="pill pill-btn" href="#book">Notify me</a></div></div>
+    </div>
+    <p class="muted small" style="margin-top:12px">Venues and dates after 21 Dec are provisional.</p>
+  </div>
+</section>
+
+<section id="games" class="band dark">
+  <div class="wrap">
+    <div class="split" style="margin-bottom:30px">
+      <div><p class="eyebrow" style="color:var(--dark-hi)">Matchmaking games</p><h2 class="h2">The games do the hard part</h2></div>
+      <div>
+        <p style="color:var(--dark-soft);margin-bottom:16px">No awkward standing around. Each night runs as a set list of short, playful matchmaking rounds, so conversations start themselves and nobody has to open with "so, what do you do?"</p>
+        <a class="pill pill-hi" href="#events">Play at the next night</a>
+      </div>
+    </div>
+    <div class="grid" style="--min:260px;gap:14px">
+      <div class="game"><h3>Two Truths, One Date</h3><p class="small" style="color:var(--dark-soft)">15 min</p><p>Tell three things about yourself, one is invented. Your table guesses, and the stories start.</p></div>
+      <div class="game"><h3>Quiz-Date</h3><p class="small" style="color:var(--dark-soft)">25 min</p><p>Pub quiz in mixed pairs that swap every round. Teamwork is a surprisingly good first date.</p></div>
+      <div class="game"><h3>Question Deck</h3><p class="small" style="color:var(--dark-soft)">20 min</p><p>Draw a card, answer honestly, pass it on. Light questions first, deeper ones later.</p></div>
+      <div class="game"><h3>Rotating Tables</h3><p class="small" style="color:var(--dark-soft)">30 min</p><p>Five-minute chats with a new person each bell, with a prompt on the table if you need one.</p></div>
+      <div class="game"><h3>Wingperson Swap</h3><p class="small" style="color:var(--dark-soft)">15 min</p><p>Introduce a new friend to someone else as if you were their best wingperson.</p></div>
+      <div class="game"><h3>Last Call Cards</h3><p class="small" style="color:var(--dark-soft)">10 min</p><p>Write who you would like to see again. Only mutual picks are shared.</p></div>
+    </div>
+    <div class="grid" style="--min:220px;margin-top:28px;color:var(--dark-soft);font-size:15px;gap:14px">
+      <div><strong style="color:var(--dark-ink)">Hosted all night.</strong> A host introduces people, runs the rounds and keeps it friendly.</div>
+      <div><strong style="color:var(--dark-ink)">Match cards.</strong> Tick who you'd like to see again; mutual ticks get each other's contact the next day.</div>
+      <div><strong style="color:var(--dark-ink)">Respect first.</strong> 18+, photo ID at the door, a clear code of conduct and a host you can talk to.</div>
+    </div>
+  </div>
+</section>
+
+<section id="coaching" class="band">
+  <div class="wrap">
+    <div class="split" style="margin-bottom:30px">
+      <h2 class="h2">Coaching for dating and relationships</h2>
+      <p class="muted">Paid sessions with a psychology-trained coach, online or in person. Bring a situation, leave with a plan you can try at the next event.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="tag">Group coaching</div><h3 style="font-size:28px;margin:6px 0 4px">Confidence workshop</h3><div class="price">£50 <small>per person</small></div><p style="margin:8px 0 16px;flex:1">A group workshop before the doors open: opening lines, reading the room and handling nerves.</p><button class="pill buy" data-add="c-group" data-name="Group coaching: confidence workshop" data-kind="Coaching" data-amount="50">Add to cart</button></div>
+      <div class="card feat"><div class="tag">Most personal</div><h3 style="font-size:28px;margin:6px 0 4px">1:1 dating coaching</h3><div class="price">£250 <small>per session</small></div><p style="margin:8px 0 16px;flex:1">Private session online or in person. Work on what is holding you back and leave with next steps for your dating life.</p><button class="pill buy" data-add="c-one" data-name="1:1 dating coaching" data-kind="Coaching" data-amount="250">Add to cart</button></div>
+      <div class="card"><div class="tag">Best value · save £250</div><h3 style="font-size:28px;margin:6px 0 4px">1-month programme</h3><div class="price">£1,000 <small>5 × 1:1 sessions</small></div><p style="margin:8px 0 16px;flex:1">Five private sessions over one month, with an event in between to practise what you work on.</p><button class="pill buy" data-add="c-month" data-name="1-month programme (5 sessions)" data-kind="Coaching" data-amount="1000">Add to cart</button></div>
+      <div class="card"><div class="tag">1:1 for two</div><h3 style="font-size:28px;margin:6px 0 4px">Couples communication</h3><div class="price">£250 <small>per session</small></div><p style="margin:8px 0 16px;flex:1">For new or settled couples who want to talk better, argue less and understand each other.</p><button class="pill buy" data-add="c-couple" data-name="Couples communication" data-kind="Coaching" data-amount="250">Add to cart</button></div>
+    </div>
+    <p class="muted small" style="margin-top:12px">Group coaching £50 per person · 1:1 coaching £250 per session · 1-month programme of 5 sessions £1,000.</p>
+  </div>
+</section>
+
+<section id="courses" class="band" style="background:var(--soft);color:var(--soft-ink)">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <h2 class="h2">Courses, at your own pace</h2>
+      <p style="margin:12px 0 18px">Optional short courses for between events. Watch at home, practise at the next night out. Buy now and get access as each course opens.</p>
+      <button class="pill" data-cart-open style="background:var(--feat);color:var(--feat-ink);border-color:var(--feat-ink)">View cart (<span data-cart-count>0</span>)</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="course"><b style="font-size:18px">Confident Conversations</b><span class="p">£29</span><span class="m">Start, hold and close a good conversation with anyone.</span><span class="m small">6 short videos</span><button class="pill pill-btn" style="grid-column:1/-1;justify-self:start;margin-top:8px" data-add="k1" data-name="Course: Confident Conversations" data-kind="Online course" data-amount="29">Add to cart</button></div>
+      <div class="course"><b style="font-size:18px">Emotional Intelligence for Dating</b><span class="p">£39</span><span class="m">Notice what you feel, read what they feel, respond well.</span><span class="m small">8 lessons</span><button class="pill pill-btn" style="grid-column:1/-1;justify-self:start;margin-top:8px" data-add="k2" data-name="Course: Emotional Intelligence for Dating" data-kind="Online course" data-amount="39">Add to cart</button></div>
+      <div class="course"><b style="font-size:18px">From Match to Meet-up</b><span class="p">£19</span><span class="m">Messages, first-date plans and following up without overthinking.</span><span class="m small">4 lessons</span><button class="pill pill-btn" style="grid-column:1/-1;justify-self:start;margin-top:8px" data-add="k3" data-name="Course: From Match to Meet-up" data-kind="Online course" data-amount="19">Add to cart</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="tours" class="band">
+  <div class="wrap">
+    <h2 class="h2" style="margin-bottom:8px">One club, touring the world</h2>
+    <p class="muted" style="margin-bottom:26px;max-width:40em">Each run takes a local name and its own set of cities. Same games, same welcome, new faces.</p>
+    <div class="grid" style="--min:280px">
+      <div class="tour" style="background:var(--feat);color:var(--feat-ink)"><b>On now · Winter 2026</b><h3>ALBA</h3><b>Edinburgh · Glasgow · London</b><p style="margin-top:8px;font-size:15px">The first run, through Scotland and down to London, finishing early January.</p></div>
+      <div class="tour" style="background:var(--tour2);color:var(--tour2-ink)"><b>Next · 2027</b><h3>BALKANS</h3><b>Sofia · Plovdiv · Belgrade · Bucharest</b><p style="margin-top:8px;font-size:15px">Bringing the format home to the Balkans.</p></div>
+      <div class="tour" style="background:var(--tour3);color:var(--tour3-ink)"><b>Planned</b><h3>IBERIA</h3><b>Madrid · Barcelona · Lisbon</b><p style="margin-top:8px;font-size:15px">Late dinners, long evenings, new games.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap split" style="align-items:start">
+    <div><p class="eyebrow" style="color:var(--dark-hi)">Your host and coach</p><h2 class="h2">Love Alexandrova</h2></div>
+    <div style="display:flex;flex-direction:column;gap:12px;color:var(--dark-soft)">
+      <p style="color:var(--dark-ink);font-size:18px">Psychology graduate (University of Strathclyde), corporate trainer and coach at Wiseberg Coaching.</p>
+      <p>Nine years in recruitment and HR in London taught her how people make first impressions, and how to make better ones. She has run personal development events in cities across Bulgaria and now brings that energy to dating nights.</p>
+      <p>Coming soon: the podcast <strong style="color:var(--dark-ink)">Love: Optimism, Vibrancy &amp; Energy</strong>, on relationships, confidence and soft skills.</p>
+      <a href="about.html" style="color:var(--dark-hi);font-weight:700">More about us</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-bottom:40px">
+  <div class="wrap split" style="align-items:start">
+    <h2 class="h2">Good to know</h2>
+    <div>
+      <details><summary>Do I have to come with a friend?</summary><p class="muted" style="margin-top:8px">No. Most people come alone, and the host makes sure you meet people from the first minute.</p></details>
+      <details><summary>Who comes to DATING LIVE?</summary><p class="muted" style="margin-top:8px">Single adults who would rather meet in person. Each event lists an age range so the room suits you.</p></details>
+      <details><summary>How do matches work?</summary><p class="muted" style="margin-top:8px">At the end you tick who you would like to see again. If it is mutual, you both get each other's contact the next day.</p></details>
+      <details><summary>Is coaching only for people who come to events?</summary><p class="muted" style="margin-top:8px">No. Coaching sessions and courses are open to anyone, online or in person.</p></details>
+      <details><summary>What if I need to cancel?</summary><p class="muted" style="margin-top:8px">Free events: just let us know so someone else can come. Paid sessions can be moved up to 24 hours before.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="book" class="band" style="background:var(--book);color:var(--book-ink)">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <h2 style="font-size:clamp(40px,6vw,64px)">Save your spot</h2>
+      <p style="margin-top:12px;font-size:18px;max-width:28em">Tell us what you're after and we'll send tickets, coaching times or course news. No spam, just the next good night out.</p>
+    </div>
+    <div>
+      <form data-form="RSVP / enquiry" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;border:0">
+        <div class="field"><label for="bk-name">First name</label><input id="bk-name" name="name" required autocomplete="given-name"></div>
+        <div class="field"><label for="bk-email">Email</label><input id="bk-email" name="email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="bk-city">City</label><select id="bk-city" name="city"><option>Edinburgh</option><option>Glasgow</option><option>London</option><option>Sofia</option><option>Online</option></select></div>
+        <div class="field"><label for="bk-int">I'm interested in</label><select id="bk-int" name="interest"><option>event tickets</option><option>coaching</option><option>courses</option><option>everything</option></select></div>
+        <label class="check" for="bk-ok" style="grid-column:1/-1"><input id="bk-ok" type="checkbox" required> I am 18 or over and happy to be emailed about this request.</label>
+        <button type="submit" class="pill" style="grid-column:1/-1;background:var(--form-btn);color:var(--form-btn-ink);font-size:16px;min-height:48px">Count me in</button>
+      </form>
+      <div class="done panel" hidden style="border:0">
+        <h3 style="font-size:32px;color:#c4121f">You're on the list</h3>
+        <p style="margin:8px 0 16px">Thanks <span data-fill="name"></span>. We'll be in touch within two days.</p>
+        <button class="pill" data-reset style="background:#1c0a0e;color:#fff">Send another</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap grid" style="--min:220px;gap:20px 40px">
+    <div><div class="brand">DATING LIVE<span>: ALBA</span></div><div>Doing Awesome Things In-person, Networking Gatherings</div></div>
+    <div><div style="color:#fff;font-weight:700">Contact</div><a class="hi" href="mailto:hello@thedatinglive.com">hello@thedatinglive.com</a><div>Instagram and Facebook: @datinglive</div></div>
+    <div><div style="color:#fff;font-weight:700">Explore</div><div><a href="index.html#events">Events</a> · <a href="index.html#coaching">Coaching</a> · <a href="index.html#courses">Courses</a> · <a href="blog.html">Blog</a> · <a href="about.html">About</a> · <a href="profile.html">Profile</a></div><div class="small" style="margin-top:8px">18+ only. Code of conduct applies at every event. © 2026 DATING LIVE: ALBA</div></div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+document.querySelectorAll('[data-city]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var c = b.getAttribute('data-city');
+    document.querySelectorAll('[data-city]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    document.querySelectorAll('[data-row]').forEach(function (r) { r.hidden = !(c === 'All' || r.getAttribute('data-row') === c); });
+  });
+});
+</script>
+</body>
+</html>
