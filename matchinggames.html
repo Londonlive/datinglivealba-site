@@ -159,6 +159,7 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="lib/match-core.js"></script>
 <script>
 (function () {
   var API = '/api/game';
@@ -192,7 +193,7 @@
       again: 'New game', leave: 'Leave game', leaveQ: 'Leave this game on this device?',
       e_name: 'Please enter your name.', e_code: 'Enter the 4-letter code.', e_noroom: 'No game with that code. Check the code or start a new game.',
       e_full: 'That game is already full.', e_taken: 'Someone in this game already uses that name. Add an initial.', e_net: 'Connection problem, trying again…',
-      e_conf: 'The game server isn’t switched on yet (Upstash Redis must be added in Vercel).', host: 'host', you: 'you',
+      e_conf: 'The game can’t start on this browser. Please try another browser.', e_nohost: 'Can’t reach that game. Check the code, and make sure the host’s page is still open.', connecting: 'Connecting…', hostNote: 'Keep this page open: your phone is hosting the game.', host: 'host', you: 'you',
       ideas: [['If we went on a trip tomorrow, where to?', 'abcd', ['Beach', 'Mountains', 'Big city', 'Somewhere random']], ['Your go-to karaoke song?', 'open'], ['Morning person or night owl?', 'abcd', ['Morning', 'Night', 'Depends on the coffee', 'Neither, I nap']], ['Dogs or cats?', 'abcd', ['Dogs', 'Cats', 'Both', 'Neither']], ['Best pizza topping?', 'open'], ['Perfect Sunday?', 'abcd', ['Brunch with friends', 'Sofa and a series', 'A long walk', 'Something spontaneous']], ['Which city would you move to?', 'open'], ['How do you show you like someone?', 'abcd', ['Words', 'Time together', 'Little gifts', 'Doing things for them']], ['Text or call?', 'abcd', ['Text', 'Call', 'Voice notes', 'In person only']], ['Favourite season?', 'abcd', ['Spring', 'Summer', 'Autumn', 'Winter']], ['One food you could eat forever?', 'open'], ['First date: who pays?', 'abcd', ['Split it', 'Whoever asked', 'Take turns', 'Whoever is faster']]]
     },
     bg: {
@@ -219,7 +220,7 @@
       again: 'Нова игра', leave: 'Излез от играта', leaveQ: 'Да изляза ли от тази игра на това устройство?',
       e_name: 'Напиши името си.', e_code: 'Въведи кода от 4 букви.', e_noroom: 'Няма игра с този код. Провери кода или започни нова игра.',
       e_full: 'Тази игра вече е пълна.', e_taken: 'Някой в играта вече е с това име. Добави инициал.', e_net: 'Проблем с връзката, опитваме отново…',
-      e_conf: 'Сървърът на играта още не е включен (трябва да се добави Upstash Redis във Vercel).', host: 'домакин', you: 'ти',
+      e_conf: 'Играта не може да тръгне в този браузър. Опитай с друг браузър.', e_nohost: 'Не можем да се свържем с тази игра. Провери кода и дали страницата на домакина е отворена.', connecting: 'Свързване…', hostNote: 'Дръж тази страница отворена: твоят телефон е домакин на играта.', host: 'домакин', you: 'ти',
       ideas: [['Ако утре заминем на почивка – къде?', 'abcd', ['Море', 'Планина', 'Голям град', 'Където и да е']], ['Песента ти за караоке?', 'open'], ['Сутрешен човек или нощна птица?', 'abcd', ['Сутрешен', 'Нощна птица', 'Зависи от кафето', 'Нито едното, спя']], ['Кучета или котки?', 'abcd', ['Кучета', 'Котки', 'И двете', 'Нито едното']], ['Най-добрата добавка за пица?', 'open'], ['Идеалната неделя?', 'abcd', ['Брънч с приятели', 'Диван и сериал', 'Дълга разходка', 'Нещо спонтанно']], ['В кой град би се преместил/а?', 'open'], ['Как показваш, че някой ти харесва?', 'abcd', ['С думи', 'С време заедно', 'С малки подаръци', 'С грижа и дела']], ['Съобщение или обаждане?', 'abcd', ['Съобщение', 'Обаждане', 'Гласово', 'Само на живо']], ['Любим сезон?', 'abcd', ['Пролет', 'Лято', 'Есен', 'Зима']], ['Една храна, която би ял/а цял живот?', 'open'], ['Първа среща: кой плаща?', 'abcd', ['Делим', 'Който е поканил', 'Редуваме се', 'Който е по-бърз']]]
     }
   };
@@ -235,12 +236,118 @@
   var sig = '';
   var timer = null, netErr = false;
 
-  function api(data) {
+  /* ---------- transport ----------
+     Server mode: /api/game (needs the Upstash database in Vercel).
+     If the server says it is not configured, the game runs peer-to-peer: the host's browser runs
+     the same game logic (lib/match-core.js) and the other phones connect to it over WebRTC (PeerJS). */
+  var PEER_PREFIX = 'dlalba-matchup-';
+  var PEER_OPTS = qp.get('peerhost') ? { host: qp.get('peerhost'), port: Number(qp.get('peerport') || 9000), path: '/', secure: false } : {};
+  PEER_OPTS.config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] };
+  var P2P = { core: null, peer: null, conn: null, wait: {}, rid: 0, opening: null };
+
+  function serverApi(data) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); });
   }
+  function api(data) {
+    if (sess && sess.p2p) return p2pApi(data);
+    if (data.a === 'create' || data.a === 'join') {
+      return serverApi(data).then(function (j) {
+        if (j.error === 'not_configured') return p2pEnter(data);
+        return j;
+      }, function () { return p2pEnter(data); });
+    }
+    return serverApi(data);
+  }
+  function loadPeer() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise(function (ok, bad) {
+      var sc = document.createElement('script'); sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+    });
+  }
+  function wrap(r) { var j = r[1]; j.__s = r[0]; return j; }
+  function hostCore() {
+    if (P2P.core) return P2P.core;
+    var mem = new Map();
+    try { (JSON.parse(localStorage.getItem('dl-game-host-mem')) || []).forEach(function (e) { mem.set(e[0], e[1]); }); } catch (e) {}
+    P2P.core = MatchCore({ mem: mem });
+    return P2P.core;
+  }
+  function hostSave() { try { localStorage.setItem('dl-game-host-mem', JSON.stringify(Array.from(P2P.core.mem.entries()))); } catch (e) {} }
+  function hostHandle(data) { return P2P.core.handle(data).then(function (r) { hostSave(); return wrap(r); }); }
+  /* host: publish this browser as the game, so other phones can reach it by the room code */
+  function hostOpen(code, tries) {
+    tries = tries || 0;
+    return loadPeer().then(function () {
+      return new Promise(function (ok, bad) {
+        var peer = new Peer(PEER_PREFIX + code, PEER_OPTS);
+        peer.on('open', function () { P2P.peer = peer; ok(); });
+        peer.on('connection', function (c) {
+          c.on('data', function (m) { if (m && m.rid) hostHandle(m.d).then(function (j) { try { c.send({ rid: m.rid, j: j }); } catch (e) {} }); });
+        });
+        peer.on('disconnected', function () { try { peer.reconnect(); } catch (e) {} });
+        peer.on('error', function (e) {
+          if (e.type === 'unavailable-id' && tries < 6) { peer.destroy(); setTimeout(function () { hostOpen(code, tries + 1).then(ok, bad); }, 2500); }
+          else if (!P2P.peer) bad(e);
+        });
+      });
+    });
+  }
+  /* player: connect to the host's browser */
+  function joinOpen(code) {
+    if (P2P.opening) return P2P.opening;
+    P2P.opening = loadPeer().then(function () {
+      return new Promise(function (ok, bad) {
+        var peer = P2P.peer || new Peer(PEER_OPTS);
+        P2P.peer = peer;
+        var go = function () {
+          var c = peer.connect(PEER_PREFIX + code, { reliable: true });
+          var t = setTimeout(function () { bad(new Error('timeout')); }, 9000);
+          c.on('open', function () { clearTimeout(t); P2P.conn = c; ok(); });
+          c.on('data', function (m) { var w = m && P2P.wait[m.rid]; if (w) { delete P2P.wait[m.rid]; w(m.j); } });
+          c.on('close', function () { if (P2P.conn === c) P2P.conn = null; });
+        };
+        if (peer.open) go(); else peer.on('open', go);
+        peer.on('error', function (e) { if (e.type === 'peer-unavailable') bad(e); });
+      });
+    }).then(function () { P2P.opening = null; }, function (e) { P2P.opening = null; throw e; });
+    return P2P.opening;
+  }
+  function p2pSend(code, data) {
+    var send = function () {
+      return new Promise(function (ok, bad) {
+        var rid = ++P2P.rid;
+        P2P.wait[rid] = ok;
+        try { P2P.conn.send({ rid: rid, d: data }); } catch (e) { delete P2P.wait[rid]; P2P.conn = null; return bad(e); }
+        setTimeout(function () { if (P2P.wait[rid]) { delete P2P.wait[rid]; bad(new Error('timeout')); } }, 6000);
+      });
+    };
+    return (P2P.conn && P2P.conn.open ? Promise.resolve() : joinOpen(code)).then(send);
+  }
+  function p2pApi(data) {
+    if (sess.host) { hostCore(); if (!P2P.peer) hostOpen(sess.code).catch(function () {}); return hostHandle(data); }
+    return p2pSend(sess.code, data);
+  }
+  function p2pEnter(data) {
+    if (!window.MatchCore) return Promise.resolve({ error: 'not_configured', __s: 503 });
+    if (data.a === 'create') {
+      try { localStorage.removeItem('dl-game-host-mem'); } catch (e) {}
+      P2P.core = null; hostCore();
+      return hostHandle(data).then(function (j) {
+        if (j.error) return j;
+        return hostOpen(j.code).then(function () { j.p2p = true; j.host = true; return j; });
+      });
+    }
+    var code = String(data.code || '').toUpperCase();
+    return joinOpen(code).then(function () { return p2pSend(code, data); }).then(function (j) { if (!j.error) j.p2p = true; return j; },
+      function () { return { error: 'p2p_nohost', __s: 404 }; });
+  }
   function errText(j) {
-    var m = { name: 'e_name', code: 'e_code', noroom: 'e_noroom', full: 'e_full', taken: 'e_taken', not_configured: 'e_conf', incomplete: 'fill' };
+    var m = { name: 'e_name', code: 'e_code', noroom: 'e_noroom', full: 'e_full', taken: 'e_taken', not_configured: 'e_conf', incomplete: 'fill', p2p_nohost: 'e_nohost' };
     return t(m[j.error] || 'e_net');
   }
   /* player symbol: a heart inside the Vratsa mountain ridge, in the player's colour */
@@ -268,7 +375,7 @@
     clearTimeout(timer);
     if (!sess) return;
     api({ a: 'state', code: sess.code, pid: sess.pid }).then(function (j) {
-      if (j.__s === 404 || j.__s === 403) { sess = null; store.set('dl-game', null); S = null; ui.err = t('e_noroom'); render(); return; }
+      if ((j.__s === 404 || j.__s === 403) && (!sess.p2p || sess.host)) { sess = null; store.set('dl-game', null); S = null; ui.err = t('e_noroom'); render(); return; }
       if (j.error) { netErr = true; ui.err = errText(j); render(); }
       else { netErr = false; update(j); }
       timer = setTimeout(poll, document.hidden ? 3000 : 1000);
@@ -351,7 +458,7 @@
         }))]));
       box.appendChild(pill(t('createBtn'), 'go', function (e) {
         var name = nameIn.value.trim(); if (!name) { ui.err = t('e_name'); return render(); }
-        e.target.disabled = true; store.set('dl-game-name', name);
+        e.target.disabled = true; e.target.textContent = t('connecting'); store.set('dl-game-name', name);
         api({ a: 'create', name: name, size: ui.size, demo: ui.demo }).then(enter).catch(netFail);
       }));
     } else {
@@ -363,7 +470,7 @@
         var code = codeIn.value.trim().toUpperCase(), name = nameIn.value.trim();
         if (!/^[A-Z]{4}$/.test(code)) { ui.err = t('e_code'); return render(); }
         if (!name) { ui.err = t('e_name'); return render(); }
-        e.target.disabled = true; store.set('dl-game-name', name);
+        e.target.disabled = true; e.target.textContent = t('connecting'); store.set('dl-game-name', name);
         api({ a: 'join', code: code, name: name }).then(enter).catch(netFail);
       }));
     }
@@ -375,7 +482,7 @@
   }
   function enter(j) {
     if (j.error) { ui.err = errText(j); return render(); }
-    sess = { code: j.code, pid: j.pid }; store.set('dl-game', sess); ui.err = ''; ui.draft = null;
+    sess = { code: j.code, pid: j.pid, p2p: !!j.p2p, host: !!j.host }; store.set('dl-game', sess); ui.err = ''; ui.draft = null;
     if (location.search) history.replaceState(null, '', location.pathname);
     poll();
   }
@@ -390,6 +497,7 @@
       if (navigator.share) { navigator.share({ title: 'Match Up', url: link }).catch(function () {}); return; }
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { DL.toast(t('copied')); }, function () { prompt(t('copy'), link); });
     }));
+    if (sess.p2p && sess.host) app.appendChild(el('p', { class: 'small', style: 'color:var(--dark-hi);font-weight:700;margin-top:12px', text: '📱 ' + t('hostNote') }));
     app.appendChild(el('div', { class: 'seats', id: 'seats' }));
     app.appendChild(el('p', { class: 'lead', id: 'waitmore' }));
     leaveBtn();
@@ -554,8 +662,13 @@
     b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); store.set('dl-lang', lang); ui.err = ''; render(); });
   });
 
+  /* the host's screen must stay awake in peer-to-peer mode */
+  function keepAwake() { if (sess && sess.p2p && sess.host && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAwake(); });
+  setInterval(keepAwake, 60000);
+
   render();
-  if (sess) poll();
+  if (sess) { if (sess.p2p && sess.host) { hostCore(); hostOpen(sess.code).catch(function () {}); } poll(); keepAwake(); }
 })();
 </script>
 </body>

@@ -9,7 +9,10 @@ Static site (HTML, CSS, JS). Deployed on Vercel from this repository.
 
 Set `FORM_ENDPOINT` (Formspree) and optionally `CHECKOUT_URL` at the top of `site.js`.
 
-## Match Up game: switch on the game server (one time)
+## Match Up game: server database (optional, recommended)
+
+Without the database the game still works: it runs peer-to-peer, with the host's phone running the game (the host keeps the page open) and the other phones connecting to it through the free PeerJS service. With the database connected the game runs on the server instead.
+
 
 The game keeps rooms in a free Upstash Redis database.
 In Vercel: Project → Storage → Create / Connect → "Upstash for Redis" (free plan) → connect it to this project, then redeploy.
