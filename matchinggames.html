@@ -45,7 +45,7 @@
 .idea{background:transparent;border:0;color:#c4121f;font-weight:700;cursor:pointer;text-decoration:underline;padding:6px 0;font-size:14px}
 .status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;color:var(--dark-soft);font-size:15px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--dark-card);border-radius:999px;padding:4px 12px 4px 4px;font-weight:700;font-size:14px;color:var(--dark-ink)}
-.chip .av{width:28px;height:28px;font-size:13px}
+.chip .av{width:34px;height:34px}
 .chip.wait{opacity:.45}
 .prog{display:flex;justify-content:space-between;color:var(--dark-soft);font-weight:700;font-size:15px;margin-bottom:8px}
 .bar{height:8px;border-radius:99px;background:var(--dark-card);overflow:hidden;margin-bottom:22px}
@@ -104,7 +104,7 @@
 .hope button{width:40px;height:40px;border-radius:50%;border:2px solid #1c0a0e;background:#fff;color:#1c0a0e;font-weight:700;cursor:pointer}
 .hope button[aria-pressed=true]{background:#c4121f;border-color:#c4121f;color:#fff}
 .ask .from{display:flex;align-items:center;gap:8px}
-.ask .from .av{width:30px;height:30px}
+.ask .from .av{width:44px;height:44px}
 .last{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:12px 16px;margin-bottom:14px;background:var(--dark-card);color:var(--dark-ink)}
 .last .small{opacity:.75}
 .last.hit{background:#ffd23f;color:#1c0a0e}
@@ -158,8 +158,8 @@
   </div>
 </footer>
 
-<script src="site.js"></script>
-<script src="lib/match-core.js"></script>
+<script src="site.js?v=4"></script>
+<script src="lib/match-core.js?v=4"></script>
 <script>
 (function () {
   var API = '/api/game';
@@ -228,7 +228,7 @@
   function t(k) { return T[lang][k]; }
 
   /* ---------- state ---------- */
-  var sess = store.get('dl-game', null);       // {code, pid}
+  var sess = store.get('dl-game-v4', null);       // {code, pid}
   var S = null;                                // last state from server
   var qp = new URLSearchParams(location.search);
   var ui = { tab: qp.get('code') ? 'join' : 'create', size: 2, demo: Number(qp.get('demo')) || 0, err: '', draft: null, openText: '' };
@@ -351,11 +351,37 @@
     var m = { name: 'e_name', code: 'e_code', noroom: 'e_noroom', full: 'e_full', taken: 'e_taken', not_configured: 'e_conf', incomplete: 'fill', p2p_nohost: 'e_nohost' };
     return t(m[j.error] || 'e_net');
   }
-  /* player symbol: a heart inside the Vratsa mountain ridge, in the player's colour */
-  function mh(col) {
-    var id = 'mh' + col.slice(1);
-    return '<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><clipPath id="' + id + '"><circle cx="50" cy="50" r="46"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="#fff"/><g clip-path="url(#' + id + ')"><rect width="100" height="100" fill="#fff4d6"/><circle cx="78" cy="24" r="7" fill="#ffd23f"/><path d="M-2 102 L-2 66 L10 58 L18 50 L25 44 L31 46 L38 33 L44 38 L47 50 L53 50 L56 37 L62 29 L69 37 L76 35 L84 45 L92 50 L102 58 L102 102Z" fill="' + col + '"/><path d="M38 33 L44 38 L42 41 L38 38 L34 41Z M62 29 L69 37 L66 39 L62 35 L58 38Z" fill="#fff"/><path d="M50 88 C38 81 33 75 33 69.5 a8.3 8.3 0 0 1 17 -3.2 a8.3 8.3 0 0 1 17 3.2 C67 75 62 81 50 88Z" fill="#ffd23f" stroke="#1c0a0e" stroke-width="3" stroke-linejoin="round"/></g></svg>';
+  /* player symbol: green heart in the Vratsata gorge (Vrachanski Balkan), ring in the player's colour */
+  var MHN = 0;
+  function mhSvg(col, uid) {
+    var id = 'vr' + uid;
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-hidden="true"><defs>' +
+      '<clipPath id="' + id + 'c"><circle cx="50" cy="50" r="45"/></clipPath>' +
+      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eef8ff"/></linearGradient>' +
+      '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#d9d2c1"/></linearGradient>' +
+      '<linearGradient id="' + id + 'r" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#cfc7b4"/></linearGradient></defs>' +
+      '<g clip-path="url(#' + id + 'c)">' +
+      '<rect width="100" height="100" fill="url(#' + id + 's)"/>' +
+      /* distant ridge of the Vrachanski Balkan */
+      '<path d="M0 50 L9 45 L17 47 L26 39 L33 42 L41 35 L50 39 L58 33 L66 37 L75 30 L83 36 L92 34 L100 39 V100 H0Z" fill="#8aa3b5"/>' +
+      '<path d="M0 58 L10 52 L20 55 L30 50 L40 54 L50 49 L60 53 L70 48 L82 53 L100 50 V100 H0Z" fill="#6f8f6a"/>' +
+      /* Vratsata: two sheer limestone walls with the gorge between them */
+      '<path d="M-2 100 L-2 46 L8 38 L16 33 L24 24 L31 20 L36 23 L40 30 L41 100Z" fill="url(#' + id + 'l)"/>' +
+      '<path d="M40 30 L41 100 L46 100 L43 36Z" fill="#a99f8b"/>' +
+      '<path d="M102 100 L102 44 L92 36 L84 28 L76 18 L69 16 L64 21 L60 30 L59 100Z" fill="url(#' + id + 'r)"/>' +
+      '<path d="M60 30 L59 100 L54 100 L57 36Z" fill="#a99f8b"/>' +
+      /* trees on the cliff tops */
+      '<path d="M6 41 q3 -5 6 -2 q3 -5 6 -1 q3 -6 7 -3 q3 -5 6 -1 q3 -3 5 1 L36 25 L31 22 L24 26 L16 35 L8 40Z M64 23 q2 -5 5 -3 q3 -5 6 -1 q3 -5 6 0 q4 -3 6 3 q3 -2 5 3 L92 38 L84 30 L76 20 L69 18Z" fill="#3d8b47"/>' +
+      /* rock strata */
+      '<path d="M12 44 L12 80 M20 34 L20 76 M28 26 L28 70 M34 24 L35 66 M88 40 L88 80 M80 30 L80 74 M72 20 L72 70 M65 24 L65 66" stroke="#c4bba7" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' +
+      /* forest at the foot */
+      '<path d="M-2 100 L-2 82 C6 78 10 84 16 80 C22 76 26 82 32 79 C38 76 42 82 50 80 C58 78 62 83 68 79 C74 75 80 82 86 78 C92 75 96 80 102 78 L102 100Z" fill="#2f7d3b"/>' +
+      /* green heart in the gorge */
+      '<path d="M50 84 C37 76 32 69 32 62.5 a8.8 8.8 0 0 1 18 -3.6 a8.8 8.8 0 0 1 18 3.6 C68 69 63 76 50 84Z" fill="#22b14c" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M39 59 a5 5 0 0 1 6 -2" stroke="#b9f5c9" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '</g><circle cx="50" cy="50" r="46" fill="none" stroke="' + col + '" stroke-width="7"/></svg>';
   }
+  function mh(col) { return mhSvg(col, ++MHN); }
   function av(p, ok) {
     var c = COLORS[((p.seat || 1) - 1) % COLORS.length];
     var s = el('span', { class: 'av' + (ok ? ' ok' : ''), 'aria-hidden': 'true' });
@@ -376,7 +402,7 @@
     clearTimeout(timer);
     if (!sess) return;
     api({ a: 'state', code: sess.code, pid: sess.pid }).then(function (j) {
-      if ((j.__s === 404 || j.__s === 403) && (!sess.p2p || sess.host)) { sess = null; store.set('dl-game', null); S = null; ui.err = t('e_noroom'); render(); return; }
+      if ((j.__s === 404 || j.__s === 403) && (!sess.p2p || sess.host)) { sess = null; store.set('dl-game-v4', null); S = null; ui.err = t('e_noroom'); render(); return; }
       if (j.error) { netErr = true; ui.err = errText(j); render(); }
       else { netErr = false; update(j); }
       timer = setTimeout(poll, document.hidden ? 3000 : 1000);
@@ -418,7 +444,7 @@
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.min(innerWidth, 520) * 0.6;
       var h = el('span', { class: 'heart', text: '❤', 'aria-hidden': 'true',
-        style: 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * d + 'px;--y:' + Math.sin(a) * d + 'px;--s:' + (0.8 + Math.random() * 1.6) + ';--r:' + (Math.random() * 80 - 40) + 'deg;color:' + ['#c4121f', '#ff3b47', '#ffd23f', '#d63384'][i % 4] + ';animation-delay:' + Math.random() * 0.25 + 's' });
+        style: 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * d + 'px;--y:' + Math.sin(a) * d + 'px;--s:' + (0.8 + Math.random() * 1.6) + ';--r:' + (Math.random() * 80 - 40) + 'deg;color:' + ['#22b14c', '#c4121f', '#ffd23f', '#2fd36a', '#ff3b47'][i % 5] + ';animation-delay:' + Math.random() * 0.25 + 's' });
       document.body.appendChild(h);
       setTimeout(function (x) { return function () { x.remove(); }; }(h), 1900);
     }
@@ -483,7 +509,7 @@
   }
   function enter(j) {
     if (j.error) { ui.err = errText(j); return render(); }
-    sess = { code: j.code, pid: j.pid, p2p: !!j.p2p, host: !!j.host }; store.set('dl-game', sess); ui.err = ''; ui.draft = null;
+    sess = { code: j.code, pid: j.pid, p2p: !!j.p2p, host: !!j.host }; store.set('dl-game-v4', sess); ui.err = ''; ui.draft = null;
     if (location.search) history.replaceState(null, '', location.pathname);
     poll();
   }
@@ -623,12 +649,12 @@
       box.appendChild(det);
       return box;
     })));
-    app.appendChild(el('div', { class: 'row2' }, [pill(t('again'), 'pill-hi', function () { clearTimeout(timer); sess = null; S = null; store.set('dl-game', null); ui.tab = 'create'; ui.draft = null; render(); })]));
+    app.appendChild(el('div', { class: 'row2' }, [pill(t('again'), 'pill-hi', function () { clearTimeout(timer); sess = null; S = null; store.set('dl-game-v4', null); ui.tab = 'create'; ui.draft = null; render(); })]));
   }
 
   function leaveBtn() {
     app.appendChild(el('div', { class: 'row2' }, [el('button', { class: 'idea', style: 'color:var(--dark-soft)', text: t('leave'), onclick: function () {
-      if (!confirm(t('leaveQ'))) return; clearTimeout(timer); sess = null; S = null; store.set('dl-game', null); ui.draft = null; render();
+      if (!confirm(t('leaveQ'))) return; clearTimeout(timer); sess = null; S = null; store.set('dl-game-v4', null); ui.draft = null; render();
     } })]));
   }
 
