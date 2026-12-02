@@ -3,7 +3,7 @@
 Static site (HTML, CSS, JS). Deployed on Vercel from this repository.
 
 - `index.html` home: events, matchmaking games, coaching, courses, tours, booking
-- `play.html` + `api/game.js` Match Up, a live question game for 2, 4 or 6 players (real time)
+- `matchinggames.html` + `api/game.js` Match Up, a live question game for 2, 4 or 6 players (real time)
 - `blog.html`, `about.html`, `profile.html`
 - `site.css` themes and shared styles, `site.js` themes, cart and forms
 

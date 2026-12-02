@@ -8,6 +8,19 @@ const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TO
 const TTL = 60 * 60 * 8; // rooms live 8 hours
 const SIZES = [2, 4, 6];
 const QN = 3; // questions per player
+const LIMIT = Number(process.env.ML_LIMIT_MS) || 60000; // 60 seconds per question
+const DEMO = {
+  1: [
+    { text: "What's your fav colour?", type: 'abcd', options: ['Shrek', 'whatever', 'I am colour blind'] },
+    { text: 'What is love?', type: 'abcd', options: ['your imagination', 'I have no clue', 'need to check in the dictionary'] },
+    { text: 'What do you believe in?', type: 'abcd', options: ['Santa Claus', 'money', 'myself'] }
+  ],
+  2: [
+    { text: 'How r u?', type: 'abcd', options: ['awesome indeed', 'truly remarkable', 'alive, alive is just good enough'] },
+    { text: 'When r your next travels?', type: 'abcd', options: ['when I go to the moon', 'dunno', 'in my dreams'] },
+    { text: 'Why?', type: 'abcd', options: ['what', 'eh?', 'why not'] }
+  ]
+};
 
 /* ---------- storage ---------- */
 const mem = global.__dlMem || (global.__dlMem = new Map());
@@ -26,6 +39,7 @@ function memCmd(c) {
     }
     case 'INCR': { const v = String(Number(cur ? cur.v : 0) + 1); mem.set(k, { v, exp: cur ? cur.exp : 0 }); return Number(v); }
     case 'HSET': { const h = cur ? cur.v : {}; let n = 0; for (let i = 0; i < a.length; i += 2) { if (!(a[i] in h)) n++; h[a[i]] = a[i + 1]; } mem.set(k, { v: h, exp: cur ? cur.exp : 0 }); return n; }
+    case 'HSETNX': { const h = cur ? cur.v : {}; if (a[0] in h) return 0; h[a[0]] = a[1]; mem.set(k, { v: h, exp: cur ? cur.exp : 0 }); return 1; }
     case 'HGETALL': { const h = cur ? cur.v : {}; return Object.entries(h).flat(); }
     case 'EXPIRE': if (cur) cur.exp = now + Number(a[0]) * 1000; return cur ? 1 : 0;
     default: throw new Error('mem: ' + op);
@@ -59,11 +73,12 @@ async function load(code) {
   if (!m.size) return null;
   const P = Object.entries(hobj(players)).map(([id, j]) => Object.assign({ id }, JSON.parse(j))).sort((a, b) => a.seat - b.seat);
   const Q = hobj(qs); Object.keys(Q).forEach(id => { Q[id] = JSON.parse(Q[id]); });
-  return { code, size: Number(m.size), q: Number(m.q || 0), rev: m.rev == null ? -1 : Number(m.rev), host: m.host, created: Number(m.created || 0), players: P, qs: Q, ans: hobj(ans) };
+  return { code, size: Number(m.size), q: Number(m.q || 0), demo: Number(m.demo || 0), meta: m, rev: m.rev == null ? -1 : Number(m.rev), host: m.host, created: Number(m.created || 0), players: P, qs: Q, ans: hobj(ans) };
 }
 
 /* questions in a mixed order, never two from the same author in a row when avoidable */
 function order(room) {
+  if (room.demo) return DEMO[room.demo].map((q, i) => Object.assign({ key: 'd.' + i, author: '' }, q));
   const all = [];
   room.players.forEach(p => (room.qs[p.id] || []).forEach((q, i) => all.push(Object.assign({ key: p.id + '.' + i, author: p.id }, q))));
   all.sort((a, b) => hash(room.code + a.key) - hash(room.code + b.key));
@@ -80,17 +95,23 @@ function view(room, me) {
   const out = { code: room.code, size: N, me, host: room.host,
     players: P.map(p => ({ id: p.id, name: p.name, seat: p.seat, wrote: !!room.qs[p.id] })) };
   if (P.length < N) { out.phase = 'lobby'; return out; }
-  if (P.filter(p => room.qs[p.id]).length < N) { out.phase = 'write'; out.mine = room.qs[me] || null; return out; }
+  if (!room.demo && P.filter(p => room.qs[p.id]).length < N) { out.phase = 'write'; out.mine = room.qs[me] || null; return out; }
   const list = order(room);
   out.total = list.length;
   if (room.q >= list.length) { out.phase = 'done'; out.results = results(room, list); return out; }
   const q = list[room.q];
   const author = P.find(p => p.id === q.author);
   const answered = P.filter(p => room.ans[p.id + '|' + q.key] != null).map(p => p.id);
-  const revealed = answered.length === N || room.rev === room.q;
+  const start = Number(room.meta['t' + room.q] || Date.now());
+  const left = Math.max(0, start + LIMIT - Date.now());
+  const revealed = answered.length === N || room.rev === room.q || left === 0;
+  out.left = revealed ? 0 : left;
+  out.timeUp = left === 0 && answered.length < N && room.rev !== room.q;
+  out.limit = LIMIT;
+  out.demo = room.demo;
   out.phase = 'play';
   out.index = room.q;
-  out.question = { key: q.key, text: q.text, type: q.type, options: q.options || null, author: author ? author.name : '' };
+  out.question = { key: q.key, text: q.text, type: q.type, options: q.options || null, author: author ? author.name : (room.demo ? 'DATING LIVE' : '') };
   out.answered = answered;
   out.myAnswer = room.ans[me + '|' + q.key] || null;
   out.revealed = revealed;
@@ -117,6 +138,18 @@ function results(room, list) {
   return { pairs, agreed };
 }
 
+/* start the 60-second clock for the current question the first time anyone sees it */
+async function ensureStart(room) {
+  if (room.players.length < room.size) return;
+  if (!room.demo && room.players.some(p => !room.qs[p.id])) return;
+  const f = 't' + room.q;
+  if (room.meta[f]) return;
+  const now = Date.now();
+  const set = await one(['HSETNX', `ml:${room.code}:meta`, f, now]);
+  if (set) room.meta[f] = String(now);
+  else room.meta[f] = (await one(['HGETALL', `ml:${room.code}:meta`])).reduce((v, x, i, arr) => (x === f && i % 2 === 0 ? arr[i + 1] : v), String(now));
+}
+
 /* ---------- handler ---------- */
 module.exports = async function (req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -133,6 +166,7 @@ module.exports = async function (req, res) {
     if (act === 'create') {
       const size = Number(p.size);
       const name = clean(p.name, 24);
+      const demo = DEMO[Number(p.demo)] ? Number(p.demo) : 0;
       if (!SIZES.includes(size)) return send(400, { error: 'size' });
       if (!name) return send(400, { error: 'name' });
       for (let t = 0; t < 8; t++) {
@@ -140,7 +174,7 @@ module.exports = async function (req, res) {
         const ok = await one(['SET', `ml:${c}:lock`, '1', 'NX', 'EX', TTL]);
         if (!ok) continue;
         await pipe([
-          ['HSET', k.meta, 'size', size, 'q', 0, 'host', pid, 'created', Date.now()],
+          ['HSET', k.meta, 'size', size, 'q', 0, 'host', pid, 'created', Date.now(), 'demo', demo],
           ['SET', k.seats, 1, 'EX', TTL],
           ['HSET', k.players, pid, JSON.stringify({ name, seat: 1 })],
           ['EXPIRE', k.meta, TTL], ['EXPIRE', k.players, TTL]
@@ -169,6 +203,7 @@ module.exports = async function (req, res) {
 
     const room = await load(code);
     if (!room) return send(404, { error: 'noroom' });
+    await ensureStart(room);
     const isP = room.players.some(x => x.id === me);
     if (!isP) return send(403, { error: 'notplayer' });
 
@@ -185,6 +220,7 @@ module.exports = async function (req, res) {
       if (qs.length !== QN || qs.some(q => !q.text || (q.type === 'abcd' && q.options.some(x => !x)))) return send(400, { error: 'incomplete' });
       await pipe([['HSET', k.qs, me, JSON.stringify(qs)], ['EXPIRE', k.qs, TTL]]);
       room.qs[me] = qs;
+      await ensureStart(room);
       return send(200, view(room, me));
     }
 
@@ -193,7 +229,7 @@ module.exports = async function (req, res) {
       if (v.phase !== 'play' || v.question.key !== p.key) return send(409, { error: 'phase' });
       if (v.revealed) return send(200, v);
       let a;
-      if (v.question.type === 'abcd') { a = String(p.answer); if (!/^[0-3]$/.test(a)) return send(400, { error: 'answer' }); }
+      if (v.question.type === 'abcd') { a = String(p.answer); if (!/^[0-3]$/.test(a) || Number(a) >= v.question.options.length) return send(400, { error: 'answer' }); }
       else { a = clean(p.answer, 80); if (!a) return send(400, { error: 'answer' }); }
       await pipe([['HSET', k.ans, me + '|' + v.question.key, a], ['EXPIRE', k.ans, TTL]]);
       room.ans[me + '|' + v.question.key] = a;
@@ -211,7 +247,7 @@ module.exports = async function (req, res) {
       const v = view(room, me);
       if (v.phase === 'play' && v.revealed && Number(p.index) === room.q) {
         const won = await one(['SET', `ml:${code}:adv:${room.q}`, '1', 'NX', 'EX', TTL]);
-        if (won) { await pipe([['HSET', k.meta, 'q', room.q + 1]]); room.q += 1; }
+        if (won) { await pipe([['HSET', k.meta, 'q', room.q + 1]]); room.q += 1; await ensureStart(room); }
         else return send(200, view(await load(code), me));
       }
       return send(200, view(room, me));

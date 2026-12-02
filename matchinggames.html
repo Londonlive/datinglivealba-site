@@ -84,7 +84,23 @@
 .lang button[aria-pressed=true]{background:var(--dark-ink);color:var(--dark);border-color:var(--dark-ink)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:26px 0 0;color:var(--dark-soft);font-size:15px}
 .rules b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;color:var(--dark-hi)}
-@media (prefers-reduced-motion:reduce){.banner.big{animation:none}}
+.clock{position:fixed;right:max(12px,2vw);top:50%;transform:translateY(-50%);z-index:40;width:96px;height:96px;border-radius:50%;background:#1c0a0e;box-shadow:0 0 0 4px #fff,0 10px 30px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.clock svg{position:absolute;inset:6px;width:84px;height:84px;transform:rotate(-90deg)}
+.clock circle{fill:none;stroke-width:8}
+.clock .bg{stroke:rgba(255,255,255,.15)}
+.clock .fg{stroke:#ffd23f;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.clock b{position:relative;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;color:#fff;line-height:1}
+.clock small{position:absolute;bottom:14px;font-size:10px;font-weight:700;color:#ffd6d9;letter-spacing:.08em}
+.clock.low .fg{stroke:#ff3b47}.clock.low b{color:#ff3b47;animation:tick 1s steps(2) infinite}
+@keyframes tick{50%{opacity:.55}}
+@media (max-width:900px){.clock{top:auto;bottom:16px;transform:none;width:84px;height:84px}.clock svg{inset:5px;width:74px;height:74px}.clock b{font-size:28px}.clock small{bottom:11px}}
+.src{display:grid;gap:8px}
+.src button{text-align:left;border-radius:12px;padding:12px 14px;border:2px solid #8a6a70;background:#fff;color:#1c0a0e;font-weight:700;cursor:pointer;font-size:15px}
+.src button small{display:block;font-weight:500;color:#5b3a40;font-size:13px}
+.src button[aria-pressed=true]{border-color:#c4121f;box-shadow:inset 0 0 0 2px #c4121f}
+.heart{position:fixed;z-index:70;pointer-events:none;font-size:28px;color:#c4121f;will-change:transform,opacity;animation:burst 1.4s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(var(--s)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.banner.big,.heart{animation:none}.heart{display:none}}
 </style>
 </head>
 <body>
@@ -94,7 +110,7 @@
   <nav class="nav" aria-label="Main">
     <a href="index.html#events">Events</a>
     <a class="games" href="index.html#games">Matchmaking games</a>
-    <a href="play.html" aria-current="page">Play online</a>
+    <a href="matchinggames.html" aria-current="page">Play online</a>
     <a href="index.html#coaching">Coaching</a>
     <a href="index.html#courses">Courses</a>
     <a href="blog.html">Blog</a>
@@ -118,6 +134,7 @@
     <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="bg">БГ</button></div>
     <div id="app" aria-live="polite"></div>
   </div>
+  <div class="clock" id="clock" hidden role="timer" aria-live="off"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="0"/></svg><b>60</b><small>SEC</small></div>
 </main>
 
 <footer class="foot">
@@ -139,7 +156,7 @@
     en: {
       title: 'MATCH <span>UP</span>', lead: 'A live question game for 2, 4 or 6 players. Everyone writes three questions, everyone answers all of them, and when two people answer everything the same, it’s a MATCH.',
       create: 'Start a game', join: 'Join a game', yourName: 'Your first name', players: 'Number of players', pl: 'players',
-      createBtn: 'Create the game', code: 'Game code', joinBtn: 'Join', r1: 'Write', r1t: 'Each player writes 3 questions: open answer or A/B/C/D.',
+      createBtn: 'Create the game', src: 'Questions', srcOwn: 'Everyone writes 3', srcOwnT: 'Each player writes their own questions', demo1: 'Demo set 1', demo1T: 'Fav colour · What is love? · What do you believe in?', demo2: 'Demo set 2', demo2T: 'How r u? · Next travels · Why?', timeUp: 'Time’s up!', code: 'Game code', joinBtn: 'Join', r1: 'Write', r1t: 'Each player writes 3 questions: open answer or A/B/C/D.',
       r2: 'Answer', r2t: 'Questions come up one by one, mixed. Everyone answers at the same time.', r3: 'Match', r3t: 'Same answer to everything? That’s a MATCH. Everyone else sees how close they came.',
       lobby: 'Share this code', lobbyT: 'Players open this page on their phones and tap “Join a game”.', copy: 'Copy invite link', copied: 'Link copied',
       waitMore: function (n) { return 'Waiting for ' + n + (n === 1 ? ' more player…' : ' more players…'); }, empty: 'Free seat',
@@ -161,7 +178,7 @@
     bg: {
       title: 'MATCH <span>UP</span>', lead: 'Игра на живо с въпроси за 2, 4 или 6 играчи. Всеки пише по три въпроса, всички отговарят на всички, а когато двама отговорят еднакво на всичко – това е MATCH.',
       create: 'Нова игра', join: 'Влез в игра', yourName: 'Твоето име', players: 'Брой играчи', pl: 'играчи',
-      createBtn: 'Създай играта', code: 'Код на играта', joinBtn: 'Влез', r1: 'Пиши', r1t: 'Всеки играч пише 3 въпроса: с отворен отговор или с A/B/C/D.',
+      createBtn: 'Създай играта', src: 'Въпроси', srcOwn: 'Всеки пише по 3', srcOwnT: 'Всеки играч пише свои въпроси', demo1: 'Демо 1', demo1T: 'Любим цвят · Какво е любов? · В какво вярваш?', demo2: 'Демо 2', demo2T: 'Как си? · Следващо пътуване · Защо?', timeUp: 'Времето изтече!', code: 'Код на играта', joinBtn: 'Влез', r1: 'Пиши', r1t: 'Всеки играч пише 3 въпроса: с отворен отговор или с A/B/C/D.',
       r2: 'Отговаряй', r2t: 'Въпросите идват един по един, разбъркани. Всички отговарят едновременно.', r3: 'Match', r3t: 'Еднакви отговори на всичко? Това е MATCH. Останалите виждат колко близо са били.',
       lobby: 'Сподели този код', lobbyT: 'Играчите отварят тази страница на телефоните си и натискат „Влез в игра“.', copy: 'Копирай линка за покана', copied: 'Линкът е копиран',
       waitMore: function (n) { return 'Чакаме още ' + n + (n === 1 ? ' играч…' : ' играчи…'); }, empty: 'Свободно място',
@@ -187,7 +204,7 @@
   /* ---------- state ---------- */
   var sess = store.get('dl-game', null);       // {code, pid}
   var S = null;                                // last state from server
-  var ui = { tab: new URLSearchParams(location.search).get('code') ? 'join' : 'create', size: 4, err: '',
+  var ui = { tab: new URLSearchParams(location.search).get('code') ? 'join' : 'create', size: 4, demo: Number(new URLSearchParams(location.search).get('demo')) || 0, err: '',
              draft: null, pick: null, openText: '' };
   var app = document.getElementById('app');
   var sig = '';
@@ -228,11 +245,42 @@
 
   function update(j) {
     var prevKey = S && S.question && S.question.key;
-    S = j;
+    var wasRevealed = S && S.revealed;
+    S = j; S.__at = Date.now();
     if (j.question && j.question.key !== prevKey) { ui.pick = null; ui.openText = ''; }
     if (j.phase === 'write' && !ui.draft) ui.draft = [0, 1, 2].map(function () { return { text: '', type: 'open', options: ['', '', '', ''] }; });
     var s = JSON.stringify([lang, j.phase, j.players.length, j.mine ? 1 : 0, j.index, j.myAnswer, j.revealed, ui.err]);
     if (s !== sig) render(); else renderStatus();
+    if (j.phase === 'play' && j.revealed && !wasRevealed && j.allSame) hearts(30);
+    if (j.phase === 'done' && j.results.pairs.some(function (p) { return p.match; }) && !ui.burst) { ui.burst = true; hearts(60); }
+    if (j.phase !== 'done') ui.burst = false;
+  }
+
+  /* side timer */
+  var clock = document.getElementById('clock'), ring = clock.querySelector('.fg'), num = clock.querySelector('b');
+  setInterval(function () {
+    var on = S && S.phase === 'play' && !S.revealed && S.left != null;
+    clock.hidden = !on;
+    if (!on) return;
+    var left = Math.max(0, S.left - (Date.now() - S.__at)), sec = Math.ceil(left / 1000);
+    num.textContent = sec;
+    ring.setAttribute('stroke-dashoffset', String(226.2 * (1 - left / S.limit)));
+    clock.classList.toggle('low', sec <= 10);
+    clock.setAttribute('aria-label', sec + ' seconds left');
+    if (left === 0 && !ui.kick) { ui.kick = true; setTimeout(function () { ui.kick = false; }, 1500); poll(); }
+  }, 200);
+
+  /* exploding hearts */
+  function hearts(n) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cx = innerWidth / 2, cy = innerHeight * 0.45;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.min(innerWidth, 520) * 0.6;
+      var h = el('span', { class: 'heart', text: '❤', 'aria-hidden': 'true',
+        style: 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * d + 'px;--y:' + Math.sin(a) * d + 'px;--s:' + (0.8 + Math.random() * 1.6) + ';--r:' + (Math.random() * 80 - 40) + 'deg;color:' + ['#c4121f', '#ff3b47', '#ffd23f', '#d63384'][i % 4] + ';animation-delay:' + Math.random() * 0.25 + 's' });
+      document.body.appendChild(h);
+      setTimeout(function (x) { return function () { x.remove(); }; }(h), 1900);
+    }
   }
 
   /* ---------- screens ---------- */
@@ -264,10 +312,15 @@
           var b = el('button', { type: 'button', 'aria-pressed': ui.size === n ? 'true' : 'false', onclick: function () { ui.size = n; render(); } });
           b.appendChild(document.createTextNode(String(n))); b.appendChild(el('small', { text: t('pl') })); return b;
         }))]));
+      box.appendChild(el('div', { class: 'field' }, [el('label', { text: t('src') }),
+        el('div', { class: 'src', role: 'group', 'aria-label': t('src') }, [[0, 'srcOwn'], [1, 'demo1'], [2, 'demo2']].map(function (o) {
+          var b = el('button', { type: 'button', 'aria-pressed': ui.demo === o[0] ? 'true' : 'false', onclick: function () { ui.demo = o[0]; render(); } });
+          b.appendChild(document.createTextNode(t(o[1]))); b.appendChild(el('small', { text: t(o[1] + 'T') })); return b;
+        }))]));
       box.appendChild(pill(t('createBtn'), 'go', function (e) {
         var name = nameIn.value.trim(); if (!name) { ui.err = t('e_name'); return render(); }
         e.target.disabled = true; store.set('dl-game-name', name);
-        api({ a: 'create', name: name, size: ui.size }).then(enter).catch(netFail);
+        api({ a: 'create', name: name, size: ui.size, demo: ui.demo }).then(enter).catch(netFail);
       }));
     } else {
       var codeIn = el('input', { id: 'gcode', maxlength: '4', autocapitalize: 'characters', autocomplete: 'off', style: 'text-transform:uppercase;font-size:24px;letter-spacing:.2em;font-weight:700',
@@ -381,6 +434,7 @@
         return el('div', { class: inPair ? 'same' : '' }, [av(pOf(x.id), false), el('span', { text: x.name }), el('em', { text: shown })]);
       });
       card.appendChild(el('div', { class: 'ans' }, rows));
+      if (S.timeUp) card.insertBefore(el('p', { style: 'font-weight:700;color:#c4121f;margin-top:14px', text: '⏱ ' + t('timeUp') }), card.querySelector('.ans'));
       if (S.allSame) card.appendChild(el('div', { class: 'banner big', text: '❤ ' + t('allSame') }));
       else if (S.pairsNow.length) card.appendChild(el('div', { class: 'banner', text: t('pairNow') + ' ' + S.pairsNow.map(function (pr) { return nameOf(pr[0]) + ' & ' + nameOf(pr[1]); }).join(' · ') }));
       else card.appendChild(el('p', { class: 'muted', style: 'margin-top:12px;color:#5b3a40', text: t('none') }));

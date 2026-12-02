@@ -1,3 +1,15 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/play",
+      "destination": "/matchinggames",
+      "permanent": true
+    },
+    {
+      "source": "/matching-games",
+      "destination": "/matchinggames",
+      "permanent": true
+    }
+  ]
 }
