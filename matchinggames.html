@@ -238,15 +238,14 @@
 
   /* ---------- transport ----------
      Server mode: /api/game (needs the Upstash database in Vercel).
-     If the server says it is not configured, the game runs peer-to-peer: the host's browser runs
-     the same game logic (lib/match-core.js) and the other phones connect to it over WebRTC (PeerJS). */
-  var PEER_PREFIX = 'dlalba-matchup-';
-  var PEER_OPTS = qp.get('peerhost') ? { host: qp.get('peerhost'), port: Number(qp.get('peerport') || 9000), path: '/', secure: false } : {};
-  PEER_OPTS.config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
-    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] };
-  var P2P = { core: null, peer: null, conn: null, wait: {}, rid: 0, opening: null };
+     If the server says it is not configured, the host's browser runs the same game logic
+     (lib/match-core.js) and the other phones reach it through a public live relay (MQTT over WSS). */
+  /* Live relay with nothing to install or sign up for: public MQTT brokers over secure WebSockets.
+     The host's browser runs the game; every phone talks to it through the relay, so it works on
+     any network (Wi-Fi or mobile data). */
+  var BROKERS = qp.get('relay') ? [qp.get('relay')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  var TOPIC = 'datinglivealba/matchup/v1/';
+  var P2P = { core: null, client: null, cid: 'c' + Math.random().toString(36).slice(2, 10), wait: {}, rid: 0, connecting: null, hosting: null };
 
   function serverApi(data) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -262,12 +261,39 @@
     }
     return serverApi(data);
   }
-  function loadPeer() {
-    if (window.Peer) return Promise.resolve();
+  function loadMqtt() {
+    if (window.mqtt) return Promise.resolve();
     return new Promise(function (ok, bad) {
-      var sc = document.createElement('script'); sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      var sc = document.createElement('script'); sc.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
       sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
     });
+  }
+  function relay() {
+    if (P2P.client && P2P.client.connected) return Promise.resolve(P2P.client);
+    if (P2P.connecting) return P2P.connecting;
+    P2P.connecting = loadMqtt().then(function () {
+      return new Promise(function (ok, bad) {
+        var i = 0;
+        (function tryNext() {
+          if (i >= BROKERS.length) return bad(new Error('relay'));
+          var c = mqtt.connect(BROKERS[i++], { clientId: 'dlalba_' + P2P.cid + '_' + Math.random().toString(36).slice(2, 6), connectTimeout: 6000, reconnectPeriod: 2000, clean: true });
+          var done = false;
+          c.on('connect', function () { if (done) return; done = true; P2P.client = c; ok(c); });
+          c.on('message', onMessage);
+          setTimeout(function () { if (!done) { done = true; c.end(true); tryNext(); } }, 7000);
+        })();
+      });
+    }).then(function (c) { P2P.connecting = null; return c; }, function (e) { P2P.connecting = null; throw e; });
+    return P2P.connecting;
+  }
+  function onMessage(topic, buf) {
+    var m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+    if (topic.slice(-4) === '/req') {           // host side: a phone asks something
+      if (!P2P.core || !m || !m.cid || !m.rid) return;
+      hostHandle(m.d).then(function (j) { P2P.client.publish(TOPIC + sess.code + '/res/' + m.cid, JSON.stringify({ rid: m.rid, j: j }), { qos: 0 }); });
+    } else {                                      // player side: the host answered
+      var w = m && P2P.wait[m.rid]; if (w) { delete P2P.wait[m.rid]; w(m.j); }
+    }
   }
   function wrap(r) { var j = r[1]; j.__s = r[0]; return j; }
   function hostCore() {
@@ -279,57 +305,32 @@
   }
   function hostSave() { try { localStorage.setItem('dl-game-host-mem', JSON.stringify(Array.from(P2P.core.mem.entries()))); } catch (e) {} }
   function hostHandle(data) { return P2P.core.handle(data).then(function (r) { hostSave(); return wrap(r); }); }
-  /* host: publish this browser as the game, so other phones can reach it by the room code */
-  function hostOpen(code, tries) {
-    tries = tries || 0;
-    return loadPeer().then(function () {
+  /* host: listen for the phones of this room */
+  function hostOpen(code) {
+    if (P2P.hosting === code && P2P.client && P2P.client.connected) return Promise.resolve();
+    return relay().then(function (c) {
       return new Promise(function (ok, bad) {
-        var peer = new Peer(PEER_PREFIX + code, PEER_OPTS);
-        peer.on('open', function () { P2P.peer = peer; ok(); });
-        peer.on('connection', function (c) {
-          c.on('data', function (m) { if (m && m.rid) hostHandle(m.d).then(function (j) { try { c.send({ rid: m.rid, j: j }); } catch (e) {} }); });
-        });
-        peer.on('disconnected', function () { try { peer.reconnect(); } catch (e) {} });
-        peer.on('error', function (e) {
-          if (e.type === 'unavailable-id' && tries < 6) { peer.destroy(); setTimeout(function () { hostOpen(code, tries + 1).then(ok, bad); }, 2500); }
-          else if (!P2P.peer) bad(e);
+        c.subscribe(TOPIC + code + '/req', { qos: 0 }, function (err) { if (err) bad(err); else { P2P.hosting = code; ok(); } });
+        c.on('connect', function () { c.subscribe(TOPIC + code + '/req', { qos: 0 }); });
+      });
+    });
+  }
+  /* player: send a request to the host and wait for the answer */
+  function p2pSend(code, data) {
+    return relay().then(function (c) {
+      return new Promise(function (ok, bad) {
+        var sub = TOPIC + code + '/res/' + P2P.cid;
+        c.subscribe(sub, { qos: 0 }, function () {
+          var rid = ++P2P.rid;
+          P2P.wait[rid] = ok;
+          c.publish(TOPIC + code + '/req', JSON.stringify({ cid: P2P.cid, rid: rid, d: data }), { qos: 0 });
+          setTimeout(function () { if (P2P.wait[rid]) { delete P2P.wait[rid]; bad(new Error('timeout')); } }, 7000);
         });
       });
     });
   }
-  /* player: connect to the host's browser */
-  function joinOpen(code) {
-    if (P2P.opening) return P2P.opening;
-    P2P.opening = loadPeer().then(function () {
-      return new Promise(function (ok, bad) {
-        var peer = P2P.peer || new Peer(PEER_OPTS);
-        P2P.peer = peer;
-        var go = function () {
-          var c = peer.connect(PEER_PREFIX + code, { reliable: true });
-          var t = setTimeout(function () { bad(new Error('timeout')); }, 9000);
-          c.on('open', function () { clearTimeout(t); P2P.conn = c; ok(); });
-          c.on('data', function (m) { var w = m && P2P.wait[m.rid]; if (w) { delete P2P.wait[m.rid]; w(m.j); } });
-          c.on('close', function () { if (P2P.conn === c) P2P.conn = null; });
-        };
-        if (peer.open) go(); else peer.on('open', go);
-        peer.on('error', function (e) { if (e.type === 'peer-unavailable') bad(e); });
-      });
-    }).then(function () { P2P.opening = null; }, function (e) { P2P.opening = null; throw e; });
-    return P2P.opening;
-  }
-  function p2pSend(code, data) {
-    var send = function () {
-      return new Promise(function (ok, bad) {
-        var rid = ++P2P.rid;
-        P2P.wait[rid] = ok;
-        try { P2P.conn.send({ rid: rid, d: data }); } catch (e) { delete P2P.wait[rid]; P2P.conn = null; return bad(e); }
-        setTimeout(function () { if (P2P.wait[rid]) { delete P2P.wait[rid]; bad(new Error('timeout')); } }, 6000);
-      });
-    };
-    return (P2P.conn && P2P.conn.open ? Promise.resolve() : joinOpen(code)).then(send);
-  }
   function p2pApi(data) {
-    if (sess.host) { hostCore(); if (!P2P.peer) hostOpen(sess.code).catch(function () {}); return hostHandle(data); }
+    if (sess.host) { hostCore(); hostOpen(sess.code).catch(function () {}); return hostHandle(data); }
     return p2pSend(sess.code, data);
   }
   function p2pEnter(data) {
@@ -343,7 +344,7 @@
       });
     }
     var code = String(data.code || '').toUpperCase();
-    return joinOpen(code).then(function () { return p2pSend(code, data); }).then(function (j) { if (!j.error) j.p2p = true; return j; },
+    return p2pSend(code, data).then(function (j) { if (!j.error) j.p2p = true; return j; },
       function () { return { error: 'p2p_nohost', __s: 404 }; });
   }
   function errText(j) {
@@ -662,7 +663,7 @@
     b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); store.set('dl-lang', lang); ui.err = ''; render(); });
   });
 
-  /* the host's screen must stay awake in peer-to-peer mode */
+  /* the host's screen must stay awake while hosting */
   function keepAwake() { if (sess && sess.p2p && sess.host && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAwake(); });
   setInterval(keepAwake, 60000);
