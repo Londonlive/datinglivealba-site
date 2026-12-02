@@ -100,6 +100,20 @@
 .src button[aria-pressed=true]{border-color:#c4121f;box-shadow:inset 0 0 0 2px #c4121f}
 .heart{position:fixed;z-index:70;pointer-events:none;font-size:28px;color:#c4121f;will-change:transform,opacity;animation:burst 1.4s cubic-bezier(.15,.7,.3,1) forwards}
 @keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(var(--s)) rotate(var(--r));opacity:0}}
+.hope{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:14px;color:#c4121f}.hope>span{flex-basis:100%}
+.hope button{width:40px;height:40px;border-radius:50%;border:2px solid #1c0a0e;background:#fff;color:#1c0a0e;font-weight:700;cursor:pointer}
+.hope button[aria-pressed=true]{background:#c4121f;border-color:#c4121f;color:#fff}
+.ask .from{display:flex;align-items:center;gap:8px}
+.ask .from .av{width:30px;height:30px}
+.last{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:12px 16px;margin-bottom:14px;background:var(--dark-card);color:var(--dark-ink)}
+.last .small{opacity:.75}
+.last.hit{background:#ffd23f;color:#1c0a0e}
+.pdet{grid-column:1/-1;font-size:14px}
+.pdet summary{font-size:14px;padding:4px 0;border:0}
+.pdet{border:0;padding:0}
+.drow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.pair.match .drow{border-color:rgba(0,0,0,.12)}
+.drow em{font-style:normal;opacity:.8}
 @media (prefers-reduced-motion:reduce){.banner.big,.heart{animation:none}.heart{display:none}}
 </style>
 </head>
@@ -150,25 +164,31 @@
   var API = '/api/game';
   var el = DL.el, store = DL.store;
   var COLORS = ['#c4121f', '#1f6feb', '#8a2be2', '#0a8a5a', '#d9730d', '#d63384'];
+  var LET = 'ABCD';
 
   /* ---------- text ---------- */
   var T = {
     en: {
-      title: 'MATCH <span>UP</span>', lead: 'A live question game for 2, 4 or 6 players. Everyone writes three questions, everyone answers all of them, and when two people answer everything the same, it’s a MATCH.',
+      title: 'MATCH <span>UP</span>', lead: 'A live question game for 2, 4 or 6 players. Everyone writes three questions and marks the answer they hope for. Then you all answer each other’s questions at the same time. When two people answer each other’s questions exactly as hoped, it’s a MATCH.',
       create: 'Start a game', join: 'Join a game', yourName: 'Your first name', players: 'Number of players', pl: 'players',
-      createBtn: 'Create the game', src: 'Questions', srcOwn: 'Everyone writes 3', srcOwnT: 'Each player writes their own questions', demo1: 'Demo set 1', demo1T: 'Fav colour · What is love? · What do you believe in?', demo2: 'Demo set 2', demo2T: 'How r u? · Next travels · Why?', timeUp: 'Time’s up!', code: 'Game code', joinBtn: 'Join', r1: 'Write', r1t: 'Each player writes 3 questions: open answer or A/B/C/D.',
-      r2: 'Answer', r2t: 'Questions come up one by one, mixed. Everyone answers at the same time.', r3: 'Match', r3t: 'Same answer to everything? That’s a MATCH. Everyone else sees how close they came.',
+      createBtn: 'Create the game', src: 'Questions', srcOwn: 'Everyone writes 3', srcOwnT: 'Each player writes questions and marks the answer they hope for',
+      demo1: 'Demo, game 1', demo1T: 'Player 1 asks: fav colour · love · believe in. Player 2 asks: how r u · travels · why', demo2: 'Demo, game 2', demo2T: 'Same questions, player 1 now hopes for different answers',
+      code: 'Game code', joinBtn: 'Join', r1: 'Write', r1t: 'Write 3 questions (open answer or A/B/C/D) and mark the answer you hope for.',
+      r2: 'Answer', r2t: 'Everyone answers everyone else’s questions at the same time. 60 seconds per question.', r3: 'Match', r3t: 'You answered as they hoped and they answered as you hoped? That’s a MATCH.',
       lobby: 'Share this code', lobbyT: 'Players open this page on their phones and tap “Join a game”.', copy: 'Copy invite link', copied: 'Link copied',
       waitMore: function (n) { return 'Waiting for ' + n + (n === 1 ? ' more player…' : ' more players…'); }, empty: 'Free seat',
-      writeH: 'Write your 3 questions', writeT: 'Ask things that would make you want a second date. Everyone, you included, answers every question.',
+      writeH: 'Write your 3 questions', writeT: 'The others answer them. Mark the answer you hope to hear: if someone answers all your questions that way, and you answer theirs the way they hope, it’s a match.',
       q: 'Question', open: 'Open answer', abcd: 'A / B / C / D', qPh: 'e.g. Perfect first date: coffee, dinner or a walk?',
-      optPh: 'Option', idea: 'Give me an idea', send: 'Send my questions', fill: 'Fill in every question and all four options.',
+      optPh: 'Option', idea: 'Give me an idea', send: 'Send my questions', fill: 'Fill in every question, the options, and the answer you hope for.',
+      hope: 'The answer you hope for', hopeOpen: 'The answer you hope for (exact words)',
       sent: 'Your questions are in!', waitingFor: 'Waiting for:', ready: 'Ready:',
-      from: function (n) { return 'Question from ' + n; }, of: function (i, n) { return 'Question ' + i + ' of ' + n; },
-      typeAns: 'Your answer', answer: 'Answer', youSaid: 'Your answer is in. Waiting for:', reveal: 'Show answers now', next: 'Next question', last: 'See the matches',
-      allSame: 'EVERYONE MATCHED!', pairNow: 'Same answer:', none: 'No two answers matched this time.', noAnswer: 'no answer',
-      results: 'The matches', perfect: 'IT’S A MATCH!', perfectT: 'Same answer to every single question.', noPerfect: 'No perfect match this round, but here’s who came closest.',
-      best: 'Your closest match', same: function (h, t) { return h + ' of ' + t + ' answers the same'; }, agreed: 'Everyone agreed on',
+      from: function (n) { return n + '’s question'; }, of: function (i, n) { return 'Question ' + i + ' of ' + n; },
+      typeAns: 'Your answer', answer: 'Answer',
+      lastHit: function (n, a) { return '✓ ' + n + ' hoped for ' + a + ' — match!'; }, lastMiss: function (n, a) { return '✗ ' + n + ' hoped for ' + a; }, lastTime: function (n, a) { return '⏱ Time ran out. ' + n + ' hoped for ' + a; },
+      doneMine: 'All your answers are in!', progress: 'Progress:',
+      results: 'The matches', perfect: 'IT’S A MATCH!', perfectT: 'Each answered the other’s questions exactly as hoped.', noPerfect: 'No perfect match this round, but here’s who came closest.',
+      best: 'Your closest match', same: function (h, t) { return h + ' of ' + t + ' answers as hoped'; },
+      answeredBy: function (a, b) { return b + ' on ' + a + '’s questions'; }, hoped: 'hoped', got: 'answered', none: 'no answer',
       again: 'New game', leave: 'Leave game', leaveQ: 'Leave this game on this device?',
       e_name: 'Please enter your name.', e_code: 'Enter the 4-letter code.', e_noroom: 'No game with that code. Check the code or start a new game.',
       e_full: 'That game is already full.', e_taken: 'Someone in this game already uses that name. Add an initial.', e_net: 'Connection problem, trying again…',
@@ -176,21 +196,26 @@
       ideas: [['If we went on a trip tomorrow, where to?', 'abcd', ['Beach', 'Mountains', 'Big city', 'Somewhere random']], ['Your go-to karaoke song?', 'open'], ['Morning person or night owl?', 'abcd', ['Morning', 'Night', 'Depends on the coffee', 'Neither, I nap']], ['Dogs or cats?', 'abcd', ['Dogs', 'Cats', 'Both', 'Neither']], ['Best pizza topping?', 'open'], ['Perfect Sunday?', 'abcd', ['Brunch with friends', 'Sofa and a series', 'A long walk', 'Something spontaneous']], ['Which city would you move to?', 'open'], ['How do you show you like someone?', 'abcd', ['Words', 'Time together', 'Little gifts', 'Doing things for them']], ['Text or call?', 'abcd', ['Text', 'Call', 'Voice notes', 'In person only']], ['Favourite season?', 'abcd', ['Spring', 'Summer', 'Autumn', 'Winter']], ['One food you could eat forever?', 'open'], ['First date: who pays?', 'abcd', ['Split it', 'Whoever asked', 'Take turns', 'Whoever is faster']]]
     },
     bg: {
-      title: 'MATCH <span>UP</span>', lead: 'Игра на живо с въпроси за 2, 4 или 6 играчи. Всеки пише по три въпроса, всички отговарят на всички, а когато двама отговорят еднакво на всичко – това е MATCH.',
+      title: 'MATCH <span>UP</span>', lead: 'Игра на живо с въпроси за 2, 4 или 6 играчи. Всеки пише по три въпроса и отбелязва отговора, на който се надява. После всички отговарят едновременно на въпросите на другите. Когато двама отговорят на въпросите си точно както другият се надява – това е MATCH.',
       create: 'Нова игра', join: 'Влез в игра', yourName: 'Твоето име', players: 'Брой играчи', pl: 'играчи',
-      createBtn: 'Създай играта', src: 'Въпроси', srcOwn: 'Всеки пише по 3', srcOwnT: 'Всеки играч пише свои въпроси', demo1: 'Демо 1', demo1T: 'Любим цвят · Какво е любов? · В какво вярваш?', demo2: 'Демо 2', demo2T: 'Как си? · Следващо пътуване · Защо?', timeUp: 'Времето изтече!', code: 'Код на играта', joinBtn: 'Влез', r1: 'Пиши', r1t: 'Всеки играч пише 3 въпроса: с отворен отговор или с A/B/C/D.',
-      r2: 'Отговаряй', r2t: 'Въпросите идват един по един, разбъркани. Всички отговарят едновременно.', r3: 'Match', r3t: 'Еднакви отговори на всичко? Това е MATCH. Останалите виждат колко близо са били.',
+      createBtn: 'Създай играта', src: 'Въпроси', srcOwn: 'Всеки пише по 3', srcOwnT: 'Всеки пише въпроси и отбелязва отговора, на който се надява',
+      demo1: 'Демо, игра 1', demo1T: 'Играч 1 пита: цвят · любов · в какво вярваш. Играч 2 пита: как си · пътуване · защо', demo2: 'Демо, игра 2', demo2T: 'Същите въпроси, играч 1 вече се надява на други отговори',
+      code: 'Код на играта', joinBtn: 'Влез', r1: 'Пиши', r1t: 'Напиши 3 въпроса (отворен отговор или A/B/C/D) и отбележи отговора, на който се надяваш.',
+      r2: 'Отговаряй', r2t: 'Всички отговарят едновременно на въпросите на другите. 60 секунди на въпрос.', r3: 'Match', r3t: 'Ти отговори както другият се надява, а той – както ти се надяваш? Това е MATCH.',
       lobby: 'Сподели този код', lobbyT: 'Играчите отварят тази страница на телефоните си и натискат „Влез в игра“.', copy: 'Копирай линка за покана', copied: 'Линкът е копиран',
       waitMore: function (n) { return 'Чакаме още ' + n + (n === 1 ? ' играч…' : ' играчи…'); }, empty: 'Свободно място',
-      writeH: 'Напиши своите 3 въпроса', writeT: 'Питай неща, които биха те накарали да искаш втора среща. Всички, включително ти, отговарят на всеки въпрос.',
+      writeH: 'Напиши своите 3 въпроса', writeT: 'Другите ще отговарят на тях. Отбележи отговора, на който се надяваш: ако някой отговори така на всичките ти въпроси, а ти – както той се надява, имате match.',
       q: 'Въпрос', open: 'Отворен отговор', abcd: 'A / B / C / D', qPh: 'напр. Идеална първа среща: кафе, вечеря или разходка?',
-      optPh: 'Отговор', idea: 'Дай ми идея', send: 'Изпрати въпросите', fill: 'Попълни всички въпроси и четирите отговора.',
+      optPh: 'Отговор', idea: 'Дай ми идея', send: 'Изпрати въпросите', fill: 'Попълни всички въпроси, отговорите и този, на който се надяваш.',
+      hope: 'Отговорът, на който се надяваш', hopeOpen: 'Отговорът, на който се надяваш (точните думи)',
       sent: 'Въпросите ти са изпратени!', waitingFor: 'Чакаме:', ready: 'Готови:',
-      from: function (n) { return 'Въпрос от ' + n; }, of: function (i, n) { return 'Въпрос ' + i + ' от ' + n; },
-      typeAns: 'Твоят отговор', answer: 'Отговори', youSaid: 'Отговорът ти е приет. Чакаме:', reveal: 'Покажи отговорите', next: 'Следващ въпрос', last: 'Виж съвпаденията',
-      allSame: 'ВСИЧКИ СЪВПАДНАХА!', pairNow: 'Еднакъв отговор:', none: 'Този път няма еднакви отговори.', noAnswer: 'без отговор',
-      results: 'Съвпаденията', perfect: 'ИМА MATCH!', perfectT: 'Еднакъв отговор на всеки един въпрос.', noPerfect: 'Този път няма пълно съвпадение, но ето кои бяха най-близо.',
-      best: 'Твоето най-близко съвпадение', same: function (h, t) { return h + ' от ' + t + ' еднакви отговора'; }, agreed: 'Всички отговориха еднакво на',
+      from: function (n) { return 'Въпрос на ' + n; }, of: function (i, n) { return 'Въпрос ' + i + ' от ' + n; },
+      typeAns: 'Твоят отговор', answer: 'Отговори',
+      lastHit: function (n, a) { return '✓ ' + n + ' се надяваше на ' + a + ' – съвпадение!'; }, lastMiss: function (n, a) { return '✗ ' + n + ' се надяваше на ' + a; }, lastTime: function (n, a) { return '⏱ Времето изтече. ' + n + ' се надяваше на ' + a; },
+      doneMine: 'Всички твои отговори са изпратени!', progress: 'Напредък:',
+      results: 'Съвпаденията', perfect: 'ИМА MATCH!', perfectT: 'Всеки отговори на въпросите на другия точно както той се надяваше.', noPerfect: 'Този път няма пълно съвпадение, но ето кои бяха най-близо.',
+      best: 'Твоето най-близко съвпадение', same: function (h, t) { return h + ' от ' + t + ' отговора както се надяваха'; },
+      answeredBy: function (a, b) { return b + ' на въпросите на ' + a; }, hoped: 'надежда', got: 'отговор', none: 'без отговор',
       again: 'Нова игра', leave: 'Излез от играта', leaveQ: 'Да изляза ли от тази игра на това устройство?',
       e_name: 'Напиши името си.', e_code: 'Въведи кода от 4 букви.', e_noroom: 'Няма игра с този код. Провери кода или започни нова игра.',
       e_full: 'Тази игра вече е пълна.', e_taken: 'Някой в играта вече е с това име. Добави инициал.', e_net: 'Проблем с връзката, опитваме отново…',
@@ -204,11 +229,11 @@
   /* ---------- state ---------- */
   var sess = store.get('dl-game', null);       // {code, pid}
   var S = null;                                // last state from server
-  var ui = { tab: new URLSearchParams(location.search).get('code') ? 'join' : 'create', size: 4, demo: Number(new URLSearchParams(location.search).get('demo')) || 0, err: '',
-             draft: null, pick: null, openText: '' };
+  var qp = new URLSearchParams(location.search);
+  var ui = { tab: qp.get('code') ? 'join' : 'create', size: 2, demo: Number(qp.get('demo')) || 0, err: '', draft: null, openText: '' };
   var app = document.getElementById('app');
   var sig = '';
-  var timer = null, busy = false, netErr = false;
+  var timer = null, netErr = false;
 
   function api(data) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -225,17 +250,18 @@
   }
   function av(p, ok) {
     var c = COLORS[((p.seat || 1) - 1) % COLORS.length];
-    var s = el('span', { class: 'av' + (ok ? ' ok' : ''), 'aria-hidden': 'true', title: p.name || '' });
+    var s = el('span', { class: 'av' + (ok ? ' ok' : ''), 'aria-hidden': 'true' });
     s.innerHTML = mh(c);
     return s;
   }
   function nameOf(id) { var p = S && S.players.filter(function (x) { return x.id === id; })[0]; return p ? p.name : ''; }
   function pOf(id) { return S.players.filter(function (x) { return x.id === id; })[0] || { name: '?', seat: 1 }; }
-  function chip(p, wait) {
-    var label = p.name + (p.id === S.me ? ' (' + t('you') + ')' : '');
+  function chip(p, wait, extra) {
+    var label = p.name + (p.id === S.me ? ' (' + t('you') + ')' : '') + (extra || '');
     return el('span', { class: 'chip' + (wait ? ' wait' : '') }, [av(p, !wait), el('span', { text: label })]);
   }
   function pill(text, cls, on, attrs) { return el('button', Object.assign({ class: 'pill ' + cls, text: text, onclick: on }, attrs || {})); }
+  function fmt(q, a) { if (a == null || a === '') return t('none'); return q.type === 'abcd' ? LET[Number(a)] + ' · ' + q.options[Number(a)] : a; }
 
   /* ---------- polling ---------- */
   function poll() {
@@ -250,15 +276,15 @@
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && sess) poll(); });
 
+  function sigOf(j) { return JSON.stringify([lang, j.phase, j.players.length, j.mine ? 1 : 0, j.question && j.question.id, j.waiting, ui.err]); }
   function update(j) {
-    var prevKey = S && S.question && S.question.key;
-    var wasRevealed = S && S.revealed;
+    var prevQ = S && S.question && S.question.id;
+    var prevLast = S && S.last && S.last.id;
     S = j; S.__at = Date.now();
-    if (j.question && j.question.key !== prevKey) { ui.pick = null; ui.openText = ''; }
-    if (j.phase === 'write' && !ui.draft) ui.draft = [0, 1, 2].map(function () { return { text: '', type: 'open', options: ['', '', '', ''] }; });
-    var s = JSON.stringify([lang, j.phase, j.players.length, j.mine ? 1 : 0, j.index, j.myAnswer, j.revealed, ui.err]);
-    if (s !== sig) render(); else renderStatus();
-    if (j.phase === 'play' && j.revealed && !wasRevealed && j.allSame) hearts(30);
+    if (j.question && j.question.id !== prevQ) ui.openText = '';
+    if (j.phase === 'write' && !ui.draft) ui.draft = [0, 1, 2].map(function () { return { text: '', type: 'abcd', options: ['', '', '', ''], key: '' }; });
+    if (sigOf(j) !== sig) render(); else renderStatus();
+    if (j.last && j.last.hit && j.last.id !== prevLast && prevLast !== undefined) hearts(14);
     if (j.phase === 'done' && j.results.pairs.some(function (p) { return p.match; }) && !ui.burst) { ui.burst = true; hearts(60); }
     if (j.phase !== 'done') ui.burst = false;
   }
@@ -266,7 +292,7 @@
   /* side timer */
   var clock = document.getElementById('clock'), ring = clock.querySelector('.fg'), num = clock.querySelector('b');
   setInterval(function () {
-    var on = S && S.phase === 'play' && !S.revealed && S.left != null;
+    var on = S && S.phase === 'play' && S.question && S.left != null;
     clock.hidden = !on;
     if (!on) return;
     var left = Math.max(0, S.left - (Date.now() - S.__at)), sec = Math.ceil(left / 1000);
@@ -294,7 +320,7 @@
   function render() {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
-    sig = S ? JSON.stringify([lang, S.phase, S.players.length, S.mine ? 1 : 0, S.index, S.myAnswer, S.revealed, ui.err]) : '';
+    sig = S ? sigOf(S) : '';
     app.innerHTML = '';
     if (!sess || !S) return home();
     ({ lobby: lobby, write: write, play: play, done: done })[S.phase]();
@@ -304,13 +330,12 @@
   function home() {
     app.appendChild(el('h1', {})).innerHTML = t('title');
     app.appendChild(el('p', { class: 'lead', text: t('lead') }));
-    var tabs = el('div', { class: 'tabs', role: 'group' }, ['create', 'join'].map(function (k) {
+    app.appendChild(el('div', { class: 'tabs', role: 'group' }, ['create', 'join'].map(function (k) {
       return el('button', { 'aria-pressed': ui.tab === k ? 'true' : 'false', text: t(k), onclick: function () { ui.tab = k; ui.err = ''; render(); } });
-    }));
-    app.appendChild(tabs);
+    })));
     var box = el('div', { class: 'panel', style: 'border:0;padding:0' });
     if (ui.name == null) ui.name = store.get('dl-game-name', '');
-    if (ui.code == null) ui.code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+    if (ui.code == null) ui.code = (qp.get('code') || '').toUpperCase();
     var nameIn = el('input', { id: 'gname', maxlength: '24', autocomplete: 'given-name', value: ui.name, oninput: function (e) { ui.name = e.target.value; } });
     if (ui.tab === 'create') {
       box.appendChild(el('div', { class: 'field' }, [el('label', { for: 'gname', text: t('yourName') }), nameIn]));
@@ -382,25 +407,33 @@
     ui.draft.forEach(function (d, i) {
       var c = el('div', { class: 'qcard' });
       c.appendChild(el('div', { class: 'qhead' }, [el('b', { text: t('q') + ' ' + (i + 1) }),
-        el('div', { class: 'seg', role: 'group' }, [['open', t('open')], ['abcd', t('abcd')]].map(function (o) {
-          return el('button', { type: 'button', 'aria-pressed': d.type === o[0] ? 'true' : 'false', text: o[1], onclick: function () { d.type = o[0]; render(); } });
+        el('div', { class: 'seg', role: 'group' }, [['abcd', t('abcd')], ['open', t('open')]].map(function (o) {
+          return el('button', { type: 'button', 'aria-pressed': d.type === o[0] ? 'true' : 'false', text: o[1], onclick: function () { d.type = o[0]; d.key = ''; render(); } });
         }))]));
       c.appendChild(el('input', { 'aria-label': t('q') + ' ' + (i + 1), maxlength: '140', placeholder: t('qPh'), value: d.text, oninput: function (e) { d.text = e.target.value; } }));
-      if (d.type === 'abcd') c.appendChild(el('div', { class: 'opts' }, 'ABCD'.split('').map(function (L, n) {
-        return el('label', { class: 'opt' }, [el('span', { text: L }), el('input', { maxlength: '60', placeholder: t('optPh') + ' ' + L, value: d.options[n], oninput: function (e) { d.options[n] = e.target.value; } })]);
-      })));
+      if (d.type === 'abcd') {
+        c.appendChild(el('div', { class: 'opts' }, LET.split('').map(function (L, n) {
+          return el('label', { class: 'opt' }, [el('span', { text: L }), el('input', { maxlength: '60', placeholder: t('optPh') + ' ' + L, value: d.options[n], oninput: function (e) { d.options[n] = e.target.value; } })]);
+        })));
+        c.appendChild(el('div', { class: 'hope' }, [el('span', { text: '❤ ' + t('hope') + ':' })].concat(LET.split('').map(function (L, n) {
+          return el('button', { type: 'button', 'aria-pressed': d.key === String(n) ? 'true' : 'false', 'aria-label': t('hope') + ' ' + L, text: L, onclick: function () { d.key = String(n); render(); } });
+        }))));
+      } else {
+        c.appendChild(el('label', { class: 'field' }, [el('span', { style: 'font-weight:700;font-size:14px;color:#c4121f', text: '❤ ' + t('hopeOpen') }),
+          el('input', { maxlength: '80', value: d.key, oninput: function (e) { d.key = e.target.value; } })]));
+      }
       c.appendChild(el('button', { class: 'idea', type: 'button', text: '✨ ' + t('idea'), onclick: function () {
         var used = ui.draft.map(function (x) { return x.text; });
         var pool = t('ideas').filter(function (x) { return used.indexOf(x[0]) < 0; });
         var it = pool[Math.floor(Math.random() * pool.length)];
-        d.text = it[0]; d.type = it[1]; d.options = it[2] ? it[2].slice() : ['', '', '', '']; render();
+        d.text = it[0]; d.type = it[1]; d.options = it[2] ? it[2].slice() : ['', '', '', '']; d.key = ''; render();
       } }));
       list.appendChild(c);
     });
     app.appendChild(list);
     if (ui.err) app.appendChild(el('p', { class: 'err', role: 'alert', text: ui.err, style: 'margin-top:12px;color:#ffd23f' }));
     app.appendChild(el('div', { class: 'row2' }, [pill(t('send'), 'go', function (e) {
-      var ok = ui.draft.every(function (d) { return d.text.trim() && (d.type === 'open' || d.options.every(function (o) { return o.trim(); })); });
+      var ok = ui.draft.every(function (d) { return d.text.trim() && String(d.key).trim() && (d.type === 'open' || d.options.every(function (o) { return o.trim(); })); });
       if (!ok) { ui.err = t('fill'); return render(); }
       e.target.disabled = true; ui.err = '';
       api({ a: 'questions', code: sess.code, pid: sess.pid, questions: ui.draft }).then(function (j) { if (j.error) { ui.err = errText(j); render(); } else update(j); }).catch(netFail);
@@ -408,57 +441,45 @@
     app.appendChild(el('div', { class: 'status', id: 'live' }));
   }
 
+  function lastLine() {
+    var L = S.last; if (!L) return null;
+    var hopedTxt = fmt(L, L.hoped);
+    var txt = L.mine == null ? t('lastTime')(L.author, hopedTxt) : L.hit ? t('lastHit')(L.author, hopedTxt) : t('lastMiss')(L.author, hopedTxt);
+    return el('div', { class: 'last' + (L.hit ? ' hit' : ''), role: 'status' }, [el('span', { class: 'small', text: L.text }), el('b', { text: txt })]);
+  }
+
   function play() {
-    var q = S.question;
-    app.appendChild(el('div', { class: 'prog' }, [el('span', { text: t('of')(S.index + 1, S.total) }), el('span', { text: S.code })]));
-    app.appendChild(el('div', { class: 'bar' }, [el('i', { style: 'width:' + Math.round((S.index + (S.revealed ? 1 : 0)) * 100 / S.total) + '%' })]));
+    app.appendChild(el('div', { class: 'prog' }, [el('span', { text: S.waiting ? t('doneMine') : t('of')(S.index + 1, S.total) }), el('span', { text: S.code })]));
+    app.appendChild(el('div', { class: 'bar' }, [el('i', { style: 'width:' + Math.round(S.index * 100 / S.total) + '%' })]));
+    var ll = lastLine(); if (ll) app.appendChild(ll);
+    if (S.waiting) {
+      app.appendChild(el('h2', { class: 'h2', text: t('doneMine'), style: 'margin-top:10px' }));
+      app.appendChild(el('div', { class: 'status', id: 'live' }));
+      return;
+    }
+    var q = S.question, a = pOf(q.authorId);
     var card = el('div', { class: 'ask' });
-    card.appendChild(el('div', { class: 'from', text: t('from')(q.author) }));
+    card.appendChild(el('div', { class: 'from' }, [av(a), el('span', { text: t('from')(q.author) })]));
     card.appendChild(el('h2', { text: q.text }));
-    var mine = S.myAnswer;
     if (q.type === 'abcd') {
       card.appendChild(el('div', { class: 'choices' }, q.options.map(function (o, n) {
-        var picked = (mine != null ? mine : ui.pick) === String(n);
-        var b = el('button', { class: 'choice', 'aria-pressed': picked ? 'true' : 'false',
-          onclick: function () { if (mine != null || S.revealed) return; ui.pick = String(n); answer(String(n)); } },
-          [el('span', { class: 'l', text: 'ABCD'[n] }), el('span', { text: o })]);
-        if (mine != null || S.revealed) b.disabled = true;
-        return b;
+        return el('button', { class: 'choice', 'aria-pressed': 'false', onclick: function (e) {
+          card.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; });
+          e.currentTarget.setAttribute('aria-pressed', 'true'); answer(String(n));
+        } }, [el('span', { class: 'l', text: LET[n] }), el('span', { text: o })]);
       })));
-    } else if (mine == null && !S.revealed) {
+    } else {
       var inp = el('input', { 'aria-label': t('typeAns'), placeholder: t('typeAns'), maxlength: '80', value: ui.openText, oninput: function (e) { ui.openText = e.target.value; },
         onkeydown: function (e) { if (e.key === 'Enter') go(); } });
       var go = function () { var v = inp.value.trim(); if (v) answer(v); };
       card.appendChild(el('div', { class: 'openrow' }, [inp, pill(t('answer'), 'go', go, { style: 'width:auto' })]));
       setTimeout(function () { inp.focus(); }, 30);
-    } else if (mine != null) {
-      card.appendChild(el('p', { style: 'font-size:20px;font-weight:700;color:#c4121f', text: '“' + mine + '”' }));
-    }
-    if (S.revealed) {
-      var rows = S.answers.map(function (x) {
-        var inPair = S.pairsNow.some(function (pr) { return pr.indexOf(x.id) > -1; });
-        var shown = x.a == null ? t('noAnswer') : q.type === 'abcd' ? 'ABCD'[Number(x.a)] + ' · ' + q.options[Number(x.a)] : x.a;
-        return el('div', { class: inPair ? 'same' : '' }, [av(pOf(x.id), false), el('span', { text: x.name }), el('em', { text: shown })]);
-      });
-      card.appendChild(el('div', { class: 'ans' }, rows));
-      if (S.timeUp) card.insertBefore(el('p', { style: 'font-weight:700;color:#c4121f;margin-top:14px', text: '⏱ ' + t('timeUp') }), card.querySelector('.ans'));
-      if (S.allSame) card.appendChild(el('div', { class: 'banner big', text: '❤ ' + t('allSame') }));
-      else if (S.pairsNow.length) card.appendChild(el('div', { class: 'banner', text: t('pairNow') + ' ' + S.pairsNow.map(function (pr) { return nameOf(pr[0]) + ' & ' + nameOf(pr[1]); }).join(' · ') }));
-      else card.appendChild(el('p', { class: 'muted', style: 'margin-top:12px;color:#5b3a40', text: t('none') }));
     }
     app.appendChild(card);
     app.appendChild(el('div', { class: 'status', id: 'live' }));
-    var row = el('div', { class: 'row2' });
-    if (S.revealed) row.appendChild(pill(S.index + 1 >= S.total ? t('last') : t('next'), 'pill-hi', function (e) {
-      e.target.disabled = true; api({ a: 'next', code: sess.code, pid: sess.pid, index: S.index }).then(update).catch(netFail);
-    }));
-    else if (S.me === S.host) row.appendChild(pill(t('reveal'), 'pill-line', function () {
-      api({ a: 'reveal', code: sess.code, pid: sess.pid }).then(update).catch(netFail);
-    }));
-    app.appendChild(row);
   }
   function answer(v) {
-    api({ a: 'answer', code: sess.code, pid: sess.pid, key: S.question.key, answer: v }).then(function (j) { if (!j.error) update(j); }).catch(netFail);
+    api({ a: 'answer', code: sess.code, pid: sess.pid, qid: S.question.id, answer: v }).then(function (j) { if (!j.error) update(j); }).catch(netFail);
   }
 
   function done() {
@@ -468,7 +489,7 @@
       perfect.forEach(function (p) {
         app.appendChild(el('div', { class: 'banner big', style: 'margin-top:18px' }, [
           el('div', { text: '❤ ' + t('perfect') }),
-          el('div', { style: 'font-family:DM Sans,sans-serif;font-size:22px;font-weight:700;color:#1c0a0e;margin-top:6px', text: nameOf(p.a) + ' & ' + nameOf(p.b) })
+          el('div', { class: 'who', style: 'justify-content:center;font-family:DM Sans,sans-serif;font-size:22px;font-weight:700;color:#1c0a0e;margin-top:8px' }, [av(pOf(p.a)), el('span', { text: nameOf(p.a) + ' & ' + nameOf(p.b) }), av(pOf(p.b))])
         ]));
       });
       app.appendChild(el('p', { class: 'lead', style: 'text-align:center', text: t('perfectT') }));
@@ -476,17 +497,23 @@
     var mineBest = R.pairs.filter(function (p) { return p.a === S.me || p.b === S.me; })[0];
     if (mineBest && S.size > 2) app.appendChild(el('p', { style: 'font-weight:700;font-size:18px', text: t('best') + ': ' + nameOf(mineBest.a === S.me ? mineBest.b : mineBest.a) + ' · ' + mineBest.pct + '%' }));
     app.appendChild(el('div', { class: 'pairs' }, R.pairs.map(function (p) {
-      return el('div', { class: 'pair' + (p.match ? ' match' : '') }, [
+      var box = el('div', { class: 'pair' + (p.match ? ' match' : '') }, [
         el('div', { class: 'who' }, [av(pOf(p.a)), el('span', { text: nameOf(p.a) }), el('span', { text: '&' }), av(pOf(p.b)), el('span', { text: nameOf(p.b) })]),
         el('div', { class: 'pct', text: p.pct + '%' }),
         el('div', { class: 'small', style: 'grid-column:1/-1;opacity:.85', text: t('same')(p.hit, p.total) }),
         el('div', { class: 'bar' }, [el('i', { style: 'width:' + p.pct + '%' })])
       ]);
+      var det = el('details', { class: 'pdet' }, [el('summary', { text: '↳ ' + nameOf(p.a) + ' ⇄ ' + nameOf(p.b) })]);
+      [[p.aQs, nameOf(p.a), nameOf(p.b)], [p.bQs, nameOf(p.b), nameOf(p.a)]].forEach(function (s) {
+        det.appendChild(el('p', { style: 'font-weight:700;margin:10px 0 4px', text: t('answeredBy')(s[1], s[2]) }));
+        s[0].forEach(function (r) {
+          det.appendChild(el('div', { class: 'drow' + (r.hit ? ' hit' : '') }, [el('span', { text: (r.hit ? '✓ ' : '✗ ') + r.text }),
+            el('em', { text: t('hoped') + ': ' + fmt(r, r.hoped) + ' · ' + t('got') + ': ' + fmt(r, r.got) })]));
+        });
+      });
+      box.appendChild(det);
+      return box;
     })));
-    if (R.agreed.length) {
-      app.appendChild(el('p', { style: 'margin-top:22px;font-weight:700;color:var(--dark-hi)', text: t('agreed') + ':' }));
-      app.appendChild(el('ul', { style: 'margin:6px 0 0;padding-left:20px;color:var(--dark-soft)' }, R.agreed.map(function (x) { return el('li', { text: x }); })));
-    }
     app.appendChild(el('div', { class: 'row2' }, [pill(t('again'), 'pill-hi', function () { clearTimeout(timer); sess = null; S = null; store.set('dl-game', null); ui.tab = 'create'; ui.draft = null; render(); })]));
   }
 
@@ -515,9 +542,9 @@
       if (S.phase === 'write') {
         live.appendChild(el('span', { text: t('ready') }));
         S.players.forEach(function (p) { live.appendChild(chip(p, !p.wrote)); });
-      } else if (S.phase === 'play' && !S.revealed) {
-        live.appendChild(el('span', { text: S.myAnswer != null ? t('youSaid') : t('waitingFor') }));
-        S.players.forEach(function (p) { live.appendChild(chip(p, S.answered.indexOf(p.id) < 0)); });
+      } else if (S.phase === 'play') {
+        live.appendChild(el('span', { text: t('progress') }));
+        S.progress.forEach(function (x) { live.appendChild(chip(pOf(x.id), x.done < x.total, ' ' + x.done + '/' + x.total)); });
       }
       if (netErr) live.appendChild(el('span', { class: 'err', style: 'color:#ffd23f', text: t('e_net') }));
     }
