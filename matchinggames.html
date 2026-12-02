@@ -31,7 +31,7 @@
 .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0}
 .seat{background:var(--dark-card);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;font-weight:700;min-height:62px}
 .seat.empty{border:2px dashed rgba(255,255,255,.3);background:transparent;color:var(--dark-soft);font-weight:500}
-.av{width:38px;height:38px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:16px;position:relative}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:inline-flex;position:relative}.av svg{display:block}
 .av.ok::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#ffd23f;color:#1c0a0e;font-size:12px;display:flex;align-items:center;justify-content:center}
 .qcard{background:#fff;color:#1c0a0e;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -218,9 +218,16 @@
     var m = { name: 'e_name', code: 'e_code', noroom: 'e_noroom', full: 'e_full', taken: 'e_taken', not_configured: 'e_conf', incomplete: 'fill' };
     return t(m[j.error] || 'e_net');
   }
+  /* player symbol: a heart inside the Vratsa mountain ridge, in the player's colour */
+  function mh(col) {
+    var id = 'mh' + col.slice(1);
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><clipPath id="' + id + '"><circle cx="50" cy="50" r="46"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="#fff"/><g clip-path="url(#' + id + ')"><rect width="100" height="100" fill="#fff4d6"/><circle cx="78" cy="24" r="7" fill="#ffd23f"/><path d="M-2 102 L-2 66 L10 58 L18 50 L25 44 L31 46 L38 33 L44 38 L47 50 L53 50 L56 37 L62 29 L69 37 L76 35 L84 45 L92 50 L102 58 L102 102Z" fill="' + col + '"/><path d="M38 33 L44 38 L42 41 L38 38 L34 41Z M62 29 L69 37 L66 39 L62 35 L58 38Z" fill="#fff"/><path d="M50 88 C38 81 33 75 33 69.5 a8.3 8.3 0 0 1 17 -3.2 a8.3 8.3 0 0 1 17 3.2 C67 75 62 81 50 88Z" fill="#ffd23f" stroke="#1c0a0e" stroke-width="3" stroke-linejoin="round"/></g></svg>';
+  }
   function av(p, ok) {
     var c = COLORS[((p.seat || 1) - 1) % COLORS.length];
-    return el('span', { class: 'av' + (ok ? ' ok' : ''), style: 'background:' + c, 'aria-hidden': 'true', text: (p.name || '?').charAt(0).toUpperCase() });
+    var s = el('span', { class: 'av' + (ok ? ' ok' : ''), 'aria-hidden': 'true', title: p.name || '' });
+    s.innerHTML = mh(c);
+    return s;
   }
   function nameOf(id) { var p = S && S.players.filter(function (x) { return x.id === id; })[0]; return p ? p.name : ''; }
   function pOf(id) { return S.players.filter(function (x) { return x.id === id; })[0] || { name: '?', seat: 1 }; }

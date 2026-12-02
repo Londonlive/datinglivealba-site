@@ -47,6 +47,10 @@
 .tour h3{font-size:40px;margin:4px 0}
 details{border-bottom:1px solid var(--line);padding:14px 0}
 summary{font-weight:700;cursor:pointer;font-size:17px}
+.demo-vid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 36px;align-items:center;margin-top:28px;background:var(--dark-card);border-radius:18px;padding:22px}
+.demo-vid video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;display:block}
+.demo-vid > div{order:2}
+@media (min-width:900px){.demo-vid{grid-template-columns:5fr 7fr}.demo-vid > div{order:0}}
 </style>
 </head>
 <body>
@@ -159,6 +163,17 @@ summary{font-weight:700;cursor:pointer;font-size:17px}
       <div class="game"><h3>Rotating Tables</h3><p class="small" style="color:var(--dark-soft)">30 min</p><p>Five-minute chats with a new person each bell, with a prompt on the table if you need one.</p></div>
       <div class="game"><h3>Wingperson Swap</h3><p class="small" style="color:var(--dark-soft)">15 min</p><p>Introduce a new friend to someone else as if you were their best wingperson.</p></div>
       <div class="game"><h3>Last Call Cards</h3><p class="small" style="color:var(--dark-soft)">10 min</p><p>Write who you would like to see again. Only mutual picks are shared.</p></div>
+    </div>
+    <div class="demo-vid" id="match-up-demo">
+      <div>
+        <p class="eyebrow" style="color:var(--dark-hi)">Demo video · new</p>
+        <h3 style="font-size:clamp(30px,4vw,44px)">Match Up: same answers, it's a match</h3>
+        <p style="color:var(--dark-soft);margin:10px 0 16px">Two phones, the same questions, at the same time. 60 seconds per question, and when every answer matches, the hearts go off. Play it with 2, 4 or 6 people.</p>
+        <a class="pill pill-hi" href="matchinggames.html">Play Match Up</a>
+      </div>
+      <video controls playsinline preload="metadata" poster="media/match-up-demo-poster.jpg" aria-label="Match Up demo video">
+        <source src="media/match-up-demo.mp4" type="video/mp4">
+      </video>
     </div>
     <div class="grid" style="--min:220px;margin-top:28px;color:var(--dark-soft);font-size:15px;gap:14px">
       <div><strong style="color:var(--dark-ink)">Hosted all night.</strong> A host introduces people, runs the rounds and keeps it friendly.</div>
