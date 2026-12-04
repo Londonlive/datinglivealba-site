@@ -76,8 +76,8 @@ var DL_CONFIG = { FORM_ENDPOINT: '', CHECKOUT_URL: '' };
       el('h2', { text: 'Your cart' }),
       el('button', { class: 'x', 'aria-label': 'Close cart', text: '×', onclick: closeCart })
     ]));
-    if (ordered) drawer.appendChild(el('div', { style: 'background:#ffd6d9;border-radius:14px;padding:18px' }, [
-      el('h3', { text: 'Thank you!', style: 'font-size:28px;color:#c4121f' }),
+    if (ordered) drawer.appendChild(el('div', { style: 'background:#f6e3e6;border-radius:14px;padding:18px' }, [
+      el('h3', { text: 'Thank you!', style: 'font-size:28px;color:#8e1020' }),
       el('p', { text: 'Your order is in. We will email you within one working day with a secure payment link and to arrange your sessions.', style: 'margin-top:6px' })
     ]));
     if (!cart.length && !ordered) drawer.appendChild(el('p', { class: 'muted', text: 'Your cart is empty. Add coaching, a course or a paid event.', style: 'color:#5b3a40' }));
@@ -96,10 +96,10 @@ var DL_CONFIG = { FORM_ENDPOINT: '', CHECKOUT_URL: '' };
     if (cart.length) {
       drawer.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px' }, [
         el('span', { text: 'Total', style: 'font-weight:700' }),
-        el('span', { text: gbp(total), style: 'font-family:Anton,Impact,sans-serif;font-size:36px;color:#c4121f' })
+        el('span', { text: gbp(total), style: 'font-family:Anton,Impact,sans-serif;font-size:36px;color:#8e1020' })
       ]));
       drawer.appendChild(el('p', { text: 'Coaching times are arranged by email after purchase.', style: 'font-size:13px;color:#5b3a40;margin:0 0 14px' }));
-      drawer.appendChild(el('button', { class: 'pill', style: 'width:100%;background:#c4121f;color:#fff;font-size:17px', text: 'Checkout · ' + gbp(total), onclick: checkout }));
+      drawer.appendChild(el('button', { class: 'pill', style: 'width:100%;background:#8e1020;color:#fff;font-size:17px', text: 'Checkout · ' + gbp(total), onclick: checkout }));
     }
   }
   function checkout() {

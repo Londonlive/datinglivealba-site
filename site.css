@@ -1,34 +1,37 @@
 /* DATING LIVE: ALBA — shared styles. Three themes: classic, black-red, red-black */
+/* Default theme: light, calm page; deep red (#8e1020) used only for accents */
 :root,[data-theme=classic]{
-  --bg:#fff5f4;--ink:#1c0a0e;--muted:#5b3a40;--line:#e8c9cc;--accent:#c4121f;
-  --head:#c4121f;--head-ink:#fff;--head-soft:#ffd6d9;--hi:#ffd23f;--hi-ink:#1c0a0e;--hi-text:#ffd23f;
-  --dark:#1c0a0e;--dark-ink:#fff;--dark-soft:#ffd6d9;--dark-card:#2e1218;--dark-hi:#ffd23f;
-  --soft:#ffd6d9;--soft-ink:#1c0a0e;--card:#fff;--card-ink:#1c0a0e;--card-line:#1c0a0e;--card-hi:#c4121f;--card-muted:#5b3a40;
-  --feat:#c4121f;--feat-ink:#fff;--feat-hi:#ffd23f;--feat-btn:#ffd23f;--feat-btn-ink:#1c0a0e;
-  --btn:#1c0a0e;--btn-ink:#fff;--book:#c4121f;--book-ink:#fff;--form-btn:#ffd23f;--form-btn-ink:#1c0a0e;
-  --foot:#1c0a0e;--foot-soft:#ffd6d9;--foot-hi:#ffd23f;
-  --tour2:#1c0a0e;--tour2-ink:#fff;--tour3:#ffd23f;--tour3-ink:#1c0a0e;
-  --stub:#fff;--stub-ink:#1c0a0e;--stub-hi:#c4121f;--stub-edge:#fff;--post:#8a0a14;--sign-edge:#14060a}
+  --bg:#faf7f5;--ink:#1a1416;--muted:#5e5457;--line:#e6dcd8;--accent:#8e1020;
+  --head:#ffffff;--head-ink:#1a1416;--head-soft:#5e5457;--hi:#8e1020;--hi-ink:#fff;--hi-text:#8e1020;
+  --dark:#1a1416;--dark-ink:#fff;--dark-soft:#d9cfd1;--dark-card:#2a2124;--dark-hi:#e88b98;
+  --soft:#f1ebe8;--soft-ink:#1a1416;--card:#fff;--card-ink:#1a1416;--card-line:#e6dcd8;--card-hi:#8e1020;--card-muted:#5e5457;
+  --feat:#8e1020;--feat-ink:#fff;--feat-hi:#f6d3d8;--feat-btn:#fff;--feat-btn-ink:#8e1020;
+  --btn:#1a1416;--btn-ink:#fff;--book:#1a1416;--book-ink:#fff;--form-btn:#8e1020;--form-btn-ink:#fff;
+  --foot:#1a1416;--foot-soft:#d9cfd1;--foot-hi:#e88b98;
+  --tour2:#1a1416;--tour2-ink:#fff;--tour3:#f1ebe8;--tour3-ink:#1a1416;
+  --stub:#fff;--stub-ink:#1a1416;--stub-hi:#8e1020;--stub-edge:#e6dcd8;--post:#8e1020;--sign-edge:#14060a;--head-line:#e6dcd8}
+/* Black with deep-red accents */
 [data-theme=black-red]{
-  --bg:#0b0b0b;--ink:#fff;--muted:#c9b3b6;--line:#3a2226;--accent:#ff3b47;
-  --head:#000;--head-ink:#fff;--head-soft:#ff9aa2;--hi:#e8202c;--hi-ink:#fff;--hi-text:#ff3b47;
-  --dark:#1a0a0d;--dark-ink:#fff;--dark-soft:#f0c9cd;--dark-card:#2a0f14;--dark-hi:#ff3b47;
-  --soft:#e8202c;--soft-ink:#fff;--card:#0b0b0b;--card-ink:#fff;--card-line:#ff3b47;--card-hi:#ff3b47;--card-muted:#c9b3b6;
-  --feat:#e8202c;--feat-ink:#fff;--feat-hi:#fff;--feat-btn:#000;--feat-btn-ink:#fff;
-  --btn:#e8202c;--btn-ink:#fff;--book:#e8202c;--book-ink:#fff;--form-btn:#0b0b0b;--form-btn-ink:#fff;
-  --foot:#000;--foot-soft:#c9b3b6;--foot-hi:#ff3b47;
-  --tour2:#141414;--tour2-ink:#fff;--tour3:#fff;--tour3-ink:#0b0b0b;
-  --stub:#141414;--stub-ink:#fff;--stub-hi:#ff3b47;--stub-edge:#e8202c;--post:#e8202c;--sign-edge:#e8202c}
+  --bg:#0d0b0c;--ink:#fff;--muted:#c4b8ba;--line:#332a2c;--accent:#e88b98;
+  --head:#000;--head-ink:#fff;--head-soft:#c4b8ba;--hi:#a3132a;--hi-ink:#fff;--hi-text:#e88b98;
+  --dark:#171214;--dark-ink:#fff;--dark-soft:#d9cfd1;--dark-card:#251c1f;--dark-hi:#e88b98;
+  --soft:#171214;--soft-ink:#fff;--card:#141012;--card-ink:#fff;--card-line:#3a2e31;--card-hi:#e88b98;--card-muted:#c4b8ba;
+  --feat:#8e1020;--feat-ink:#fff;--feat-hi:#f6d3d8;--feat-btn:#fff;--feat-btn-ink:#8e1020;
+  --btn:#a3132a;--btn-ink:#fff;--book:#000;--book-ink:#fff;--form-btn:#8e1020;--form-btn-ink:#fff;
+  --foot:#000;--foot-soft:#c4b8ba;--foot-hi:#e88b98;
+  --tour2:#171214;--tour2-ink:#fff;--tour3:#251c1f;--tour3-ink:#fff;
+  --stub:#141012;--stub-ink:#fff;--stub-hi:#e88b98;--stub-edge:#3a2e31;--post:#8e1020;--sign-edge:#8e1020;--head-line:#2a2124}
+/* Deep red (burgundy) with black */
 [data-theme=red-black]{
-  --bg:#ef2533;--ink:#0a0a0a;--muted:#2b0508;--line:#0a0a0a;--accent:#0a0a0a;
-  --head:#0a0a0a;--head-ink:#fff;--head-soft:#ff9aa2;--hi:#ef2533;--hi-ink:#0a0a0a;--hi-text:#ff4a55;
-  --dark:#0a0a0a;--dark-ink:#fff;--dark-soft:#ffb3b9;--dark-card:#1f1f1f;--dark-hi:#ff4a55;
-  --soft:#0a0a0a;--soft-ink:#fff;--card:#ef2533;--card-ink:#0a0a0a;--card-line:#fff;--card-hi:#fff;--card-muted:#2b0508;
-  --feat:#0a0a0a;--feat-ink:#fff;--feat-hi:#ff4a55;--feat-btn:#ef2533;--feat-btn-ink:#0a0a0a;
-  --btn:#0a0a0a;--btn-ink:#fff;--book:#0a0a0a;--book-ink:#fff;--form-btn:#ef2533;--form-btn-ink:#0a0a0a;
-  --foot:#0a0a0a;--foot-soft:#ffb3b9;--foot-hi:#ff4a55;
-  --tour2:#0a0a0a;--tour2-ink:#fff;--tour3:#fff;--tour3-ink:#0a0a0a;
-  --stub:#ef2533;--stub-ink:#0a0a0a;--stub-hi:#fff;--stub-edge:#ef2533;--post:#ef2533;--sign-edge:#ef2533}
+  --bg:#5c0a14;--ink:#fff;--muted:#f0cfd4;--line:#7e2430;--accent:#ffb3bd;
+  --head:#0a0a0a;--head-ink:#fff;--head-soft:#d9cfd1;--hi:#8e1020;--hi-ink:#fff;--hi-text:#e88b98;
+  --dark:#0a0a0a;--dark-ink:#fff;--dark-soft:#d9cfd1;--dark-card:#1c1c1c;--dark-hi:#e88b98;
+  --soft:#0a0a0a;--soft-ink:#fff;--card:#0a0a0a;--card-ink:#fff;--card-line:#0a0a0a;--card-hi:#e88b98;--card-muted:#d9cfd1;
+  --feat:#fff;--feat-ink:#5c0a14;--feat-hi:#8e1020;--feat-btn:#5c0a14;--feat-btn-ink:#fff;
+  --btn:#0a0a0a;--btn-ink:#fff;--book:#0a0a0a;--book-ink:#fff;--form-btn:#8e1020;--form-btn-ink:#fff;
+  --foot:#0a0a0a;--foot-soft:#d9cfd1;--foot-hi:#e88b98;
+  --tour2:#0a0a0a;--tour2-ink:#fff;--tour3:#fff;--tour3-ink:#5c0a14;
+  --stub:#0a0a0a;--stub-ink:#fff;--stub-hi:#e88b98;--stub-edge:#0a0a0a;--post:#8e1020;--sign-edge:#8e1020;--head-line:#0a0a0a}
 
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -54,7 +57,7 @@ button{font-family:inherit}
 .eyebrow{font-weight:700;margin:0 0 8px}
 
 /* header */
-.top{background:var(--head);color:var(--head-ink);padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.top{border-bottom:1px solid var(--head-line);background:var(--head);color:var(--head-ink);padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
 .logo{color:var(--head-ink);text-decoration:none;font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.02em}
 .logo span{color:var(--hi-text)}
 .nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px}

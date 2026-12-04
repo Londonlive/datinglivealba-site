@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My profile · DATING LIVE: ALBA</title>
 <meta name="description" content="Join the DATING LIVE community: get first dibs on events, comment on the blog and share your story.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4121f'/%3E%3Cpath d='M16 25s-9-5.6-9-11.5A4.5 4.5 0 0 1 16 11a4.5 4.5 0 0 1 9 2.5C25 19.4 16 25 16 25z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238e1020'/%3E%3Cpath d='M16 25s-9-5.6-9-11.5A4.5 4.5 0 0 1 16 11a4.5 4.5 0 0 1 9 2.5C25 19.4 16 25 16 25z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
@@ -13,10 +13,10 @@
 <style>
 .tabs{display:flex;gap:10px;flex-wrap:wrap}
 .tabs button{background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
-.tabs button[aria-pressed=true]{background:#ffd23f;color:#1c0a0e;border-color:#ffd23f}
-.big-avatar{width:84px;height:84px;border-radius:50%;background:#c4121f;display:flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:40px;color:#ffd23f;flex:none}
+.tabs button[aria-pressed=true]{background:#fff;color:#8e1020;border-color:#fff}
+.big-avatar{width:84px;height:84px;border-radius:50%;background:#8e1020;display:flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:40px;color:#fff;flex:none}
 .story{background:var(--card);color:var(--card-ink);border:2px solid var(--card-line);border-radius:14px;padding:16px 18px}
-.chip{display:inline-block;margin-top:8px;background:#ffd23f;color:#1c0a0e;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.chip{display:inline-block;margin-top:8px;background:#f6e3e6;color:#1a1416;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -37,9 +37,9 @@
       Cart <span class="count" data-cart-count>0</span>
     </button>
     <div class="themes" role="group" aria-label="Colour theme">
-      <button data-theme-btn="classic" aria-label="Classic theme" title="Classic"><span style="background:linear-gradient(135deg,#c4121f 50%,#ffd23f 50%)"></span></button>
-      <button data-theme-btn="black-red" aria-label="Black and red theme" title="Black &amp; red"><span style="background:linear-gradient(135deg,#000 50%,#e8202c 50%)"></span></button>
-      <button data-theme-btn="red-black" aria-label="Red and black theme" title="Red &amp; black"><span style="background:linear-gradient(135deg,#ef2533 50%,#0a0a0a 50%)"></span></button>
+      <button data-theme-btn="classic" aria-label="Classic theme" title="Classic"><span style="background:linear-gradient(135deg,#8e1020 50%,#faf7f5 50%)"></span></button>
+      <button data-theme-btn="black-red" aria-label="Black and red theme" title="Black &amp; red"><span style="background:linear-gradient(135deg,#000 50%,#8e1020 50%)"></span></button>
+      <button data-theme-btn="red-black" aria-label="Red and black theme" title="Red &amp; black"><span style="background:linear-gradient(135deg,#5c0a14 50%,#0a0a0a 50%)"></span></button>
     </div>
   </nav>
 </header>
@@ -62,7 +62,7 @@
       <div class="field"><label for="pf-city">Nearest city</label><select id="pf-city" name="city"><option>Edinburgh</option><option>Glasgow</option><option>London</option><option>Sofia</option><option>Other</option></select></div>
       <label class="check" for="pf-news"><input id="pf-news" name="newsletter" type="checkbox" checked> Email me about new events, coaching and the blog. Unsubscribe any time.</label>
       <label class="check" for="pf-terms"><input id="pf-terms" type="checkbox" required> I am 18 or over and agree to the code of conduct and privacy policy.</label>
-      <button type="submit" class="pill" style="background:#c4121f;color:#fff;font-size:16px;min-height:48px">Create profile</button>
+      <button type="submit" class="pill" style="background:#8e1020;color:#fff;font-size:16px;min-height:48px">Create profile</button>
     </form>
   </div>
 </section>
@@ -88,7 +88,7 @@
           <div class="field"><label for="st-title">Title</label><input id="st-title" required></div>
           <div class="field"><label for="st-body">Your story</label><textarea id="st-body" rows="8" required></textarea></div>
           <label class="check" for="st-anon"><input id="st-anon" type="checkbox"> Publish anonymously</label>
-          <button type="submit" class="pill" style="background:#c4121f;color:#fff;font-size:16px;min-height:48px">Send for review</button>
+          <button type="submit" class="pill" style="background:#8e1020;color:#fff;font-size:16px;min-height:48px">Send for review</button>
         </form>
         <div style="display:flex;flex-direction:column;gap:12px">
           <h2 style="font-size:34px">My stories (<span id="st-count">0</span>)</h2>
